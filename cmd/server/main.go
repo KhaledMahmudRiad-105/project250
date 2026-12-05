@@ -53,6 +53,11 @@ func main() {
 		log.Fatal(err)
 	}
 
+	subjectHeadHandler, err := handlers.NewSubjectHeadHandler(database)
+	if err != nil {
+		log.Fatal(err)
+	}
+
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
@@ -96,6 +101,10 @@ func main() {
 	mux.HandleFunc("GET /teacher-subjects", teacherSubjectHandler.List)
 	mux.HandleFunc("POST /teacher-subjects/assign", teacherSubjectHandler.Assign)
 	mux.HandleFunc("POST /teacher-subjects/remove", teacherSubjectHandler.Remove)
+
+	mux.HandleFunc("GET /subject-heads", subjectHeadHandler.List)
+	mux.HandleFunc("POST /subject-heads/assign", subjectHeadHandler.Assign)
+	mux.HandleFunc("POST /subject-heads/remove", subjectHeadHandler.Remove)
 
 	log.Printf("Server running at http://localhost:%s\n", port)
 	log.Fatal(http.ListenAndServe(":"+port, mux))
