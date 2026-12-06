@@ -2,7 +2,10 @@ module github.com/KhaledMahmudRiad-105/project250
 
 go 1.26.6
 
-require modernc.org/sqlite v1.61.0
+require (
+	golang.org/x/crypto v0.45.0
+	modernc.org/sqlite v1.61.0
+)
 
 require (
 	github.com/dustin/go-humanize v1.1.0 // indirect
