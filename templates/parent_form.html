@@ -6,11 +6,11 @@
   <h2>Details</h2>
   <form method="post" action="/parents/edit">{{template "csrf" .}}
     <input type="hidden" name="id" value="{{$p.ID}}">
-    <div class="field {{if .Errors.name}}has-error{{end}}"><label>{{.T "Name"}}</label><input name="name" value="{{.Value "name"}}" required maxlength="100">{{template "err" .Errors.name}}</div>
-    <div class="field {{if .Errors.phone}}has-error{{end}}"><label>{{.T "Phone"}}</label><input name="phone" value="{{.Value "phone"}}">{{template "err" .Errors.phone}}</div>
-    <div class="field {{if .Errors.email}}has-error{{end}}"><label>{{.T "Email"}}</label><input name="email" type="email" value="{{.Value "email"}}">{{template "err" .Errors.email}}</div>
+    <div class="field {{if .Errors.name}}has-error{{end}}"><label>Name</label><input name="name" value="{{.Value "name"}}" required maxlength="100">{{template "err" .Errors.name}}</div>
+    <div class="field {{if .Errors.phone}}has-error{{end}}"><label>Phone</label><input name="phone" value="{{.Value "phone"}}">{{template "err" .Errors.phone}}</div>
+    <div class="field {{if .Errors.email}}has-error{{end}}"><label>Email</label><input name="email" type="email" value="{{.Value "email"}}">{{template "err" .Errors.email}}</div>
     <div class="field {{if .Errors.address}}has-error{{end}}"><label>Address</label><textarea name="address" maxlength="200">{{.Value "address"}}</textarea>{{template "err" .Errors.address}}</div>
-    <button class="btn">{{.T "Save"}}</button>
+    <button class="btn">Save</button>
   </form>
   <p class="muted small" style="margin-top:1rem">Login: {{if $p.HasAccount}}<span class="badge badge-ok">has an account</span>{{else}}none yet — create one on the <a href="/accounts">Accounts</a> page (role: Parent).{{end}}</p>
 </div>
@@ -20,7 +20,7 @@
   {{range .Data.Children}}<li><a href="/students/view?id={{.ID}}">{{.Name}}</a> · {{.ClassLabel}} · roll {{.RollNumber}} <span class="badge">{{.Relation}}</span>
     <form method="post" action="/parents/unlink" class="inline">{{template "csrf" $}}
       <input type="hidden" name="parent_id" value="{{$p.ID}}"><input type="hidden" name="student_id" value="{{.ID}}">
-      <button class="btn btn-danger btn-small">{{$.T "Remove"}}</button></form></li>
+      <button class="btn btn-danger btn-small">Remove</button></form></li>
   {{else}}<li class="muted">No children linked yet.</li>{{end}}
   </ul>
   <form method="post" action="/parents/link" class="form-row" style="margin-top:1rem">{{template "csrf" .}}

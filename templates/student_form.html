@@ -1,24 +1,24 @@
 {{define "content"}}
 {{$d := .Data}}
-<div class="page-head"><h1>{{.T "Edit student"}}</h1>
+<div class="page-head"><h1>Edit student</h1>
   <a class="btn btn-ghost" href="/students/view?id={{.Value "id"}}">View profile</a></div>
 <div class="grid-2">
 <div class="panel">
   <form method="post" action="/students/edit">
     {{template "csrf" .}}
     <input type="hidden" name="id" value="{{.Value "id"}}">
-    <div class="field {{if .Errors.name}}has-error{{end}}"><label for="name">{{.T "Name"}}</label>
+    <div class="field {{if .Errors.name}}has-error{{end}}"><label for="name">Name</label>
       <input id="name" name="name" value="{{.Value "name"}}" maxlength="100" required>{{template "err" .Errors.name}}</div>
     <div class="form-row">
-      <div class="field {{if .Errors.class_id}}has-error{{end}}"><label for="class">{{.T "Class"}}</label>
+      <div class="field {{if .Errors.class_id}}has-error{{end}}"><label for="class">Class</label>
         <select id="class" name="class_id" required data-filter-target="sectionSelect">
           {{range $d.Classes}}<option value="{{.ID}}" data-group="{{.ID}}" {{if eq (str .ID) ($.Value "class_id")}}selected{{end}}>{{.Name}}</option>{{end}}
         </select>{{template "err" .Errors.class_id}}</div>
-      <div class="field {{if .Errors.section_id}}has-error{{end}}"><label for="sectionSelect">{{.T "Section"}}</label>
+      <div class="field {{if .Errors.section_id}}has-error{{end}}"><label for="sectionSelect">Section</label>
         <select id="sectionSelect" name="section_id"><option value="">— none —</option>
           {{range $d.Sections}}<option value="{{.ID}}" data-group="{{.ClassID}}" {{if eq (str .ID) ($.Value "section_id")}}selected{{end}}>{{.Name}}</option>{{end}}
         </select>{{template "err" .Errors.section_id}}</div>
-      <div class="field {{if .Errors.roll_number}}has-error{{end}}"><label for="roll">{{.T "Roll number"}}</label>
+      <div class="field {{if .Errors.roll_number}}has-error{{end}}"><label for="roll">Roll number</label>
         <input id="roll" name="roll_number" value="{{.Value "roll_number"}}" maxlength="20" required>{{template "err" .Errors.roll_number}}</div>
     </div>
     <div class="form-row">
@@ -37,7 +37,7 @@
       <div class="field {{if .Errors.guardian_phone}}has-error{{end}}"><label for="gphone">Guardian phone</label>
         <input id="gphone" name="guardian_phone" value="{{.Value "guardian_phone"}}" maxlength="20" inputmode="tel">{{template "err" .Errors.guardian_phone}}</div>
     </div>
-    <button class="btn">{{.T "Save"}}</button> <a class="btn btn-ghost" href="/students">{{.T "Cancel"}}</a>
+    <button class="btn">Save</button> <a class="btn btn-ghost" href="/students">Cancel</a>
   </form>
 </div>
 <div class="panel">

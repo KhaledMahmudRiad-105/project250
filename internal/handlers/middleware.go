@@ -12,7 +12,7 @@ const maxBodyBytes = 12 << 20 // 12 MB (photo uploads and CSV imports included)
 // isPublic lists the only paths a logged-out visitor may open.
 func isPublic(path string) bool {
 	return path == "/login" || strings.HasPrefix(path, "/login/") ||
-		strings.HasPrefix(path, "/static/") || path == "/health" || path == "/lang"
+		strings.HasPrefix(path, "/static/") || path == "/health"
 }
 
 // secureHeaders adds a few cheap browser protections to every response.

@@ -1,17 +1,17 @@
 {{define "content"}}
 {{$d := .Data}}
 <div class="page-head no-print">
-  <h1>{{.T "ID cards"}}</h1>
+  <h1>ID cards</h1>
   <form method="get" class="form-row"><div class="field" style="margin:0"><select name="class_id" data-autosubmit><option value="">Choose a class…</option>
     {{range $d.Classes}}<option value="{{.ID}}" {{if eq .ID $d.ClassID}}selected{{end}}>{{.Name}}</option>{{end}}</select></div>
-    {{if $d.Students}}<button type="button" class="btn" onclick="window.print()">{{.T "Print"}}</button>{{end}}</form>
+    {{if $d.Students}}<button type="button" class="btn" onclick="window.print()">Print</button>{{end}}</form>
 </div>
 <div class="id-cards">
 {{range $d.Students}}
   <div class="id-card">
     {{if .Photo}}<img src="/uploads/students/{{.Photo}}" alt="">{{else}}<div class="photo"></div>{{end}}
     <div>
-      <div class="small" style="color:var(--accent-2);font-weight:700">{{$.T "School Management System"}}</div>
+      <div class="small" style="color:var(--accent-2);font-weight:700">School Management System</div>
       <div style="font-weight:700;font-size:1.05rem">{{.Name}}</div>
       <div class="small">{{.ClassLabel}} · Roll {{.RollNumber}}</div>
       <div class="small">ID: S{{printf "%04d" .ID}}</div>

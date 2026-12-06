@@ -1,20 +1,20 @@
 {{define "content"}}
 {{$d := .Data}}
 <div class="page-head">
-  <h1>{{.T "Directory"}}</h1>
+  <h1>Directory</h1>
   <form method="get" class="form-row" style="flex:1;max-width:620px">
-    <div class="field" style="margin:0"><input name="q" value="{{$d.Query}}" placeholder="{{.T "Search"}}: name or roll"></div>
-    <div class="field" style="margin:0"><select name="class_id" data-autosubmit><option value="">{{.T "All classes"}}</option>
+    <div class="field" style="margin:0"><input name="q" value="{{$d.Query}}" placeholder="Search: name or roll"></div>
+    <div class="field" style="margin:0"><select name="class_id" data-autosubmit><option value="">All classes</option>
       {{range $d.Classes}}<option value="{{.ID}}" {{if eq .ID $d.ClassID}}selected{{end}}>{{.Name}}</option>{{end}}</select></div>
-    <button class="btn">{{.T "Search"}}</button></form>
+    <button class="btn">Search</button></form>
 </div>
 <div class="panel"><div class="table-wrap"><table>
-  <thead><tr><th>{{.T "Name"}}</th><th>{{.T "Class"}}</th><th>{{.T "Roll"}}</th><th>Guardian</th><th>{{.T "Parents"}}</th></tr></thead>
+  <thead><tr><th>Name</th><th>Class</th><th>Roll</th><th>Guardian</th><th>Parents</th></tr></thead>
   <tbody>
   {{range $d.Entries}}
   <tr><td><a href="/students/view?id={{.ID}}">{{.Name}}</a></td><td>{{.ClassLabel}}</td><td>{{.RollNumber}}</td>
     <td class="small">{{.GuardianName}} {{.GuardianPhone}}</td><td class="small">{{.Parents}}</td></tr>
-  {{else}}<tr><td colspan="5" class="muted">{{$.T "Nothing here yet."}}</td></tr>{{end}}
+  {{else}}<tr><td colspan="5" class="muted">Nothing here yet.</td></tr>{{end}}
   </tbody>
 </table></div>{{template "pager" $d.Pager}}</div>
 {{end}}

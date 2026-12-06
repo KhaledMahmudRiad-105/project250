@@ -1,25 +1,25 @@
 {{define "content"}}
-<h1>{{.T "Teacher subjects"}}</h1>
+<h1>Teacher subjects</h1>
 <p class="muted">A teacher can only head a subject, or teach it in a class, after it is assigned here.</p>
 <div class="panel">
   <form method="post" action="/teacher-subjects/assign" class="form-row">
     {{template "csrf" .}}
-    <div class="field"><label>{{.T "Teacher"}}</label><select name="teacher_id" required><option value="">Choose…</option>
+    <div class="field"><label>Teacher</label><select name="teacher_id" required><option value="">Choose…</option>
       {{range .Data.Teachers}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></div>
-    <div class="field"><label>{{.T "Subject"}}</label><select name="subject_id" required><option value="">Choose…</option>
+    <div class="field"><label>Subject</label><select name="subject_id" required><option value="">Choose…</option>
       {{range .Data.Subjects}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></div>
     <div class="field"><button class="btn">Assign</button></div>
   </form>
 </div>
 <div class="panel"><div class="table-wrap"><table>
-  <thead><tr><th>{{.T "Teacher"}}</th><th>{{.T "Subject"}}</th><th></th></tr></thead>
+  <thead><tr><th>Teacher</th><th>Subject</th><th></th></tr></thead>
   <tbody>
   {{range .Data.Assignments}}
     <tr><td>{{.TeacherName}}</td><td>{{.SubjectName}}</td>
       <td class="actions"><form method="post" action="/teacher-subjects/remove" data-confirm="Remove {{.SubjectName}} from {{.TeacherName}}?">{{template "csrf" $}}
         <input type="hidden" name="teacher_id" value="{{.TeacherID}}"><input type="hidden" name="subject_id" value="{{.SubjectID}}">
-        <button class="btn btn-danger btn-small">{{$.T "Remove"}}</button></form></td></tr>
-  {{else}}<tr><td colspan="3" class="muted">{{$.T "Nothing here yet."}}</td></tr>{{end}}
+        <button class="btn btn-danger btn-small">Remove</button></form></td></tr>
+  {{else}}<tr><td colspan="3" class="muted">Nothing here yet.</td></tr>{{end}}
   </tbody>
 </table></div></div>
 {{end}}

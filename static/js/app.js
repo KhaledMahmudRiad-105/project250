@@ -1,29 +1,6 @@
 // Small helpers used by every page. No libraries.
 
-// Theme: remembered in localStorage ("dark" by default).
-function applyTheme(theme) {
-  document.documentElement.setAttribute("data-theme", theme);
-  document.querySelectorAll("[data-theme-toggle]").forEach(function (btn) {
-    btn.textContent = theme === "dark" ? "☀" : "☾";
-    btn.title = theme === "dark" ? "Switch to light theme" : "Switch to dark theme";
-  });
-}
-
-function currentTheme() {
-  try { return localStorage.getItem("theme") || "dark"; } catch (e) { return "dark"; }
-}
-
 document.addEventListener("DOMContentLoaded", function () {
-  applyTheme(currentTheme());
-
-  document.querySelectorAll("[data-theme-toggle]").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      var next = currentTheme() === "dark" ? "light" : "dark";
-      try { localStorage.setItem("theme", next); } catch (e) {}
-      applyTheme(next);
-    });
-  });
-
   // Password "Show" / "Hide" toggle.
   document.querySelectorAll("[data-show-password]").forEach(function (btn) {
     btn.addEventListener("click", function () {

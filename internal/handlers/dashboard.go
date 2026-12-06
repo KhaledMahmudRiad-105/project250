@@ -255,8 +255,3 @@ func (a *App) familyDashboard(st store.Student, data map[string]any) error {
 	data["MyResults"] = mine
 	return nil
 }
-
-// Settings lets every user pick the language (cookie) and theme (localStorage).
-func (a *App) Settings(w http.ResponseWriter, r *http.Request) {
-	a.render(w, r, http.StatusOK, "settings", View{Title: "Settings"})
-}

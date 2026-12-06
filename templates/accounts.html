@@ -1,14 +1,14 @@
 {{define "content"}}
 {{$d := .Data}}
 <div class="page-head">
-  <h1>{{.T "Accounts"}}</h1>
+  <h1>Accounts</h1>
   <form method="get" class="form-row" style="flex:1;max-width:560px">
-    <div class="field" style="margin:0"><input name="q" value="{{$d.Query}}" placeholder="{{.T "Search"}}: username or name"></div>
+    <div class="field" style="margin:0"><input name="q" value="{{$d.Query}}" placeholder="Search: username or name"></div>
     <div class="field" style="margin:0"><select name="role" data-autosubmit>
       <option value="">All roles</option>
       {{range $r := (list "admin" "teacher" "student" "parent")}}<option value="{{$r}}" {{if eq $r $d.Role}}selected{{end}}>{{roleTitle $r}}</option>{{end}}
     </select></div>
-    <button class="btn">{{.T "Search"}}</button>
+    <button class="btn">Search</button>
   </form>
 </div>
 
@@ -22,7 +22,7 @@
           <select name="role" required>
             {{range $r := (list "teacher" "student" "parent" "admin")}}<option value="{{$r}}" {{if eq $r ($.Value "role")}}selected{{end}}>{{roleTitle $r}}</option>{{end}}
           </select>{{template "err" .Errors.role}}</div>
-        <div class="field {{if .Errors.username}}has-error{{end}}"><label>{{.T "Username"}}</label>
+        <div class="field {{if .Errors.username}}has-error{{end}}"><label>Username</label>
           <input name="username" value="{{.Value "username"}}" placeholder="auto for teachers/students">{{template "err" .Errors.username}}</div>
       </div>
       <div class="field {{if .Errors.teacher_id}}has-error{{end}}"><label>Teacher (for teacher accounts)</label>
@@ -57,7 +57,7 @@
 
 <div class="panel">
   <div class="table-wrap"><table>
-    <thead><tr><th>{{.T "Username"}}</th><th>{{.T "Name"}}</th><th>Role</th><th>{{.T "Status"}}</th><th>{{.T "Last sign-in"}}</th><th></th></tr></thead>
+    <thead><tr><th>Username</th><th>Name</th><th>Role</th><th>Status</th><th>Last sign-in</th><th></th></tr></thead>
     <tbody>
     {{range $d.Users}}
       <tr>
@@ -75,7 +75,7 @@
             {{else}}<input type="hidden" name="active" value="1"><button class="btn btn-small">Activate</button>{{end}}</form>
         </td>
       </tr>
-    {{else}}<tr><td colspan="6" class="muted">{{$.T "Nothing here yet."}}</td></tr>{{end}}
+    {{else}}<tr><td colspan="6" class="muted">Nothing here yet.</td></tr>{{end}}
     </tbody>
   </table></div>
   {{template "pager" $d.Pager}}

@@ -1,12 +1,12 @@
 {{define "content"}}
 {{$d := .Data}}
-<h1>{{.T "Take attendance"}}</h1>
+<h1>Take attendance</h1>
 <div class="panel">
   <form method="get" class="form-row">
-    <div class="field"><label>{{.T "Class"}}</label><select name="class_id" required>
+    <div class="field"><label>Class</label><select name="class_id" required>
       <option value="">Choose…</option>
       {{range $d.Classes}}<option value="{{.ID}}" {{if eq .ID $d.ClassID}}selected{{end}}>{{.Name}}</option>{{end}}</select></div>
-    <div class="field"><label>{{.T "Date"}}</label><input type="date" name="date" value="{{$d.Date}}" max="{{$d.Today}}"></div>
+    <div class="field"><label>Date</label><input type="date" name="date" value="{{$d.Date}}" max="{{$d.Today}}"></div>
     <div class="field"><button class="btn">Open</button></div>
   </form>
   {{if not $d.Classes}}<p class="muted">You have no classes yet. An admin must make you a class teacher or assign you a subject in a class.</p>{{end}}
@@ -23,20 +23,20 @@
   </div>
   {{if not $d.CanEdit}}<div class="flash flash-warn">Past dates are read-only for teachers. Ask an admin to correct them.</div>{{end}}
   <div class="table-wrap"><table>
-    <thead><tr><th>{{.T "Roll"}}</th><th>{{.T "Name"}}</th><th>{{.T "Status"}}</th></tr></thead>
+    <thead><tr><th>Roll</th><th>Name</th><th>Status</th></tr></thead>
     <tbody>
     {{range $d.Rows}}
       <tr><td>{{.RollNumber}}</td><td>{{.Name}}</td>
         <td><span class="status-group">
           {{$st := .Status}}{{$id := .ID}}
           {{range $s := (list "present" "absent" "late")}}
-          <label><input type="radio" name="status_{{$id}}" value="{{$s}}" {{if or (eq $st $s) (and (eq $st "") (eq $s "present"))}}checked{{end}} {{if not $d.CanEdit}}disabled{{end}}> {{$.T (title $s)}}</label>
+          <label><input type="radio" name="status_{{$id}}" value="{{$s}}" {{if or (eq $st $s) (and (eq $st "") (eq $s "present"))}}checked{{end}} {{if not $d.CanEdit}}disabled{{end}}> {{title $s}}</label>
           {{end}}
         </span></td></tr>
     {{else}}<tr><td colspan="3" class="muted">This class has no students.</td></tr>{{end}}
     </tbody>
   </table></div>
-  {{if and $d.CanEdit $d.Rows}}<p><button class="btn">{{.T "Save"}}</button> <span class="muted small">Saved in one step for the whole class.</span></p>{{end}}
+  {{if and $d.CanEdit $d.Rows}}<p><button class="btn">Save</button> <span class="muted small">Saved in one step for the whole class.</span></p>{{end}}
 </form>
 {{end}}
 {{end}}

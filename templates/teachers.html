@@ -1,14 +1,14 @@
 {{define "content"}}
 {{$d := .Data}}
 <div class="page-head">
-  <h1>{{.T "Teachers"}}</h1>
+  <h1>Teachers</h1>
   <form method="get" action="/teachers" class="form-row" style="flex:1;max-width:640px">
-    <div class="field" style="margin:0"><input name="q" value="{{$d.Query}}" placeholder="{{.T "Search"}}: name or email"></div>
+    <div class="field" style="margin:0"><input name="q" value="{{$d.Query}}" placeholder="Search: name or email"></div>
     <div class="field" style="margin:0"><select name="subject_id" data-autosubmit>
-      <option value="">{{.T "All subjects"}}</option>
+      <option value="">All subjects</option>
       {{range $d.Subjects}}<option value="{{.ID}}" {{if eq .ID $d.SubjectID}}selected{{end}}>{{.Name}}</option>{{end}}
     </select></div>
-    <button class="btn">{{.T "Search"}}</button>
+    <button class="btn">Search</button>
   </form>
 </div>
 
@@ -16,17 +16,17 @@
   <h2>Add teacher</h2>
   <form method="post" action="/teachers" class="form-row">
     {{template "csrf" .}}
-    <div class="field {{if .Errors.name}}has-error{{end}}"><label for="name">{{.T "Name"}}</label>
+    <div class="field {{if .Errors.name}}has-error{{end}}"><label for="name">Name</label>
       <input id="name" name="name" value="{{.Value "name"}}" maxlength="100" required>{{template "err" .Errors.name}}</div>
-    <div class="field {{if .Errors.email}}has-error{{end}}"><label for="email">{{.T "Email"}}</label>
+    <div class="field {{if .Errors.email}}has-error{{end}}"><label for="email">Email</label>
       <input id="email" type="email" name="email" value="{{.Value "email"}}">{{template "err" .Errors.email}}</div>
-    <div class="field"><button class="btn">{{.T "Add"}}</button></div>
+    <div class="field"><button class="btn">Add</button></div>
   </form>
 </div>
 
 <div class="panel">
   <div class="table-wrap"><table>
-    <thead><tr><th>{{.T "Name"}}</th><th>{{.T "Email"}}</th><th>{{.T "Subjects"}}</th><th></th></tr></thead>
+    <thead><tr><th>Name</th><th>Email</th><th>Subjects</th><th></th></tr></thead>
     <tbody>
     {{range $d.Teachers}}
       <tr>
@@ -34,9 +34,9 @@
         <td>{{.Email}}</td>
         <td class="small">{{.Subjects}}</td>
         <td class="actions">
-          <a class="btn btn-ghost btn-small" href="/teachers/edit?id={{.ID}}">{{$.T "Edit"}}</a>
+          <a class="btn btn-ghost btn-small" href="/teachers/edit?id={{.ID}}">Edit</a>
           <form method="post" action="/teachers/delete" data-confirm="Delete {{.Name}}?">{{template "csrf" $}}
-            <input type="hidden" name="id" value="{{.ID}}"><button class="btn btn-danger btn-small">{{$.T "Delete"}}</button></form>
+            <input type="hidden" name="id" value="{{.ID}}"><button class="btn btn-danger btn-small">Delete</button></form>
         </td>
       </tr>
     {{else}}<tr><td colspan="4" class="muted">No teachers match your search.</td></tr>{{end}}

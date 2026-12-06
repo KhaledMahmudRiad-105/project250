@@ -1,10 +1,10 @@
 {{define "content"}}
 {{$d := .Data}}
 <div class="hello">
-  <h1>{{.T "Hello"}}, {{.User.DisplayName}}</h1>
-  <span class="badge badge-accent">{{.T (roleTitle .User.Role)}}</span>
+  <h1>Hello, {{.User.DisplayName}}</h1>
+  <span class="badge badge-accent">{{roleTitle .User.Role}}</span>
 </div>
-<p class="muted small">{{if .User.PreviousLoginAt}}{{.T "Last sign-in"}}: {{datetime .User.PreviousLoginAt}}{{else}}{{.T "First sign-in"}}{{end}}</p>
+<p class="muted small">{{if .User.PreviousLoginAt}}Last sign-in: {{datetime .User.PreviousLoginAt}}{{else}}First sign-in{{end}}</p>
 
 {{if $d.NoChild}}
   <div class="panel"><p class="muted">No children are linked to your account yet. Please contact the school office.</p></div>
@@ -19,17 +19,17 @@
 {{define "staffdash"}}
 {{$d := .Data}}{{$t := $d.AttendanceTotal}}
 <div class="stats">
-  <div class="stat"><b>{{if $t.Marked}}{{pct $t.Percent}}{{else}}—{{end}}</b><span>{{.T "Today's attendance"}}</span></div>
+  <div class="stat"><b>{{if $t.Marked}}{{pct $t.Percent}}{{else}}—{{end}}</b><span>Today's attendance</span></div>
   <div class="stat"><b>{{$t.Marked}} / {{$t.Students}}</b><span>Students marked today</span></div>
-  <div class="stat"><b>{{$t.Absent}}</b><span>{{.T "Absent"}} today</span></div>
+  <div class="stat"><b>{{$t.Absent}}</b><span>Absent today</span></div>
   <div class="stat"><b>{{$d.NotTaken}}</b><span>Classes not taken yet</span></div>
 </div>
 
 <div class="grid-2">
   <div class="panel">
-    <div class="panel-head"><h2>{{.T "Attendance"}} · {{$d.Today}}</h2><a class="btn btn-small" href="/attendance/take">{{.T "Take attendance"}}</a></div>
+    <div class="panel-head"><h2>Attendance · {{$d.Today}}</h2><a class="btn btn-small" href="/attendance/take">Take attendance</a></div>
     <div class="table-wrap"><table>
-      <thead><tr><th>{{.T "Class"}}</th><th>Marked</th><th>{{.T "Present"}}</th><th></th></tr></thead><tbody>
+      <thead><tr><th>Class</th><th>Marked</th><th>Present</th><th></th></tr></thead><tbody>
       {{range $d.Attendance}}
       <tr><td><span class="dot {{if .Taken}}ok{{else if .Marked}}warn{{else}}danger{{end}}"></span>{{.ClassName}}</td>
         <td class="small">{{.Marked}} / {{.Students}}</td>
@@ -37,13 +37,13 @@
         <td class="actions"><a class="small" href="/attendance/take?class_id={{.ClassID}}">{{if .Taken}}View{{else}}Take{{end}}</a></td></tr>
       {{else}}<tr><td colspan="4" class="muted">No classes yet.</td></tr>{{end}}
       </tbody></table></div>
-    <p class="small" style="margin:.6rem 0 0"><a href="/attendance/report">{{.T "Attendance report"}} →</a></p>
+    <p class="small" style="margin:.6rem 0 0"><a href="/attendance/report">Attendance report →</a></p>
   </div>
 
   <div class="panel">
-    <div class="panel-head"><h2>{{.T "Exams"}}</h2>{{if eq .User.Role "admin"}}<a class="btn btn-small" href="/exams">New exam</a>{{else}}<a class="btn btn-small" href="/marks">{{.T "Enter marks"}}</a>{{end}}</div>
+    <div class="panel-head"><h2>Exams</h2>{{if eq .User.Role "admin"}}<a class="btn btn-small" href="/exams">New exam</a>{{else}}<a class="btn btn-small" href="/marks">Enter marks</a>{{end}}</div>
     <div class="table-wrap"><table>
-      <thead><tr><th>Exam</th><th>Marks entered</th><th>{{.T "Status"}}</th></tr></thead><tbody>
+      <thead><tr><th>Exam</th><th>Marks entered</th><th>Status</th></tr></thead><tbody>
       {{range $d.Exams}}
       <tr><td>{{if eq $.User.Role "admin"}}<a href="/exams/view?id={{.ID}}">{{.Name}}</a>{{else}}{{.Name}}{{end}}<br><span class="muted small">{{if .Date}}{{.Date}}{{else}}no date{{end}}</span></td>
         <td style="min-width:140px"><div class="progress {{if ge .Percent 100.0}}ok{{end}}"><span style="width: {{width .Percent}}"></span></div>
@@ -55,10 +55,10 @@
 </div>
 
 <div class="panel" style="margin-top:1.1rem">
-  <div class="panel-head"><h2>{{.T "Results"}}{{with $d.ResultsExam}} · {{.Name}}{{end}}</h2><a class="btn btn-ghost btn-small" href="/results">All results</a></div>
+  <div class="panel-head"><h2>Results{{with $d.ResultsExam}} · {{.Name}}{{end}}</h2><a class="btn btn-ghost btn-small" href="/results">All results</a></div>
   {{if $d.Results}}
   <div class="table-wrap"><table>
-    <thead><tr><th>{{.T "Class"}}</th><th>Students</th><th>Pass rate</th><th>Average GPA</th><th>Top of class</th><th></th></tr></thead><tbody>
+    <thead><tr><th>Class</th><th>Students</th><th>Pass rate</th><th>Average GPA</th><th>Top of class</th><th></th></tr></thead><tbody>
     {{range $d.Results}}
     <tr><td>{{.ClassName}}</td><td>{{.Ranked}}</td>
       <td style="min-width:140px"><div class="progress ok"><span style="width: {{width .PassRate}}"></span></div><span class="muted small">{{pct .PassRate}} ({{.Passed}} passed)</span></td>
@@ -76,22 +76,22 @@
 {{template "childpicker" .}}
 <div class="stats">
   <div class="stat"><b>{{if $t.Total}}{{pct $t.Percent}}{{else}}—{{end}}</b><span>Attendance this month</span></div>
-  <div class="stat"><b>{{$t.Present}}</b><span>{{.T "Present"}}</span></div>
-  <div class="stat"><b>{{$t.Late}}</b><span>{{.T "Late"}}</span></div>
-  <div class="stat"><b>{{$t.Absent}}</b><span>{{.T "Absent"}}</span></div>
+  <div class="stat"><b>{{$t.Present}}</b><span>Present</span></div>
+  <div class="stat"><b>{{$t.Late}}</b><span>Late</span></div>
+  <div class="stat"><b>{{$t.Absent}}</b><span>Absent</span></div>
 </div>
 
 <div class="grid-2">
   <div class="panel">
-    <div class="panel-head"><h2>{{.T "Attendance"}}</h2><a class="btn btn-ghost btn-small" href="/me/attendance{{if $d.Children}}?student={{$d.Student.ID}}{{end}}">See all</a></div>
+    <div class="panel-head"><h2>Attendance</h2><a class="btn btn-ghost btn-small" href="/me/attendance{{if $d.Children}}?student={{$d.Student.ID}}{{end}}">See all</a></div>
     <ul class="list-plain">
       {{range $d.Records}}<li style="display:flex;justify-content:space-between"><span>{{.Date}}</span>
-        <span class="badge {{if eq .Status "present"}}badge-ok{{else if eq .Status "absent"}}badge-danger{{else}}badge-warn{{end}}">{{$.T (title .Status)}}</span></li>
+        <span class="badge {{if eq .Status "present"}}badge-ok{{else if eq .Status "absent"}}badge-danger{{else}}badge-warn{{end}}">{{title .Status}}</span></li>
       {{else}}<li class="muted">No attendance recorded this month.</li>{{end}}
     </ul>
   </div>
   <div class="panel">
-    <h2>{{.T "Exams"}} · {{$d.Student.ClassLabel}}</h2>
+    <h2>Exams · {{$d.Student.ClassLabel}}</h2>
     <ul class="list-plain">
       {{range $d.Exams}}<li style="display:flex;justify-content:space-between;gap:.5rem"><span>{{.Name}} <span class="muted small">{{.Date}}</span></span>
         {{if .Published}}<span class="badge badge-ok">results out</span>{{else if and .Date (ge .Date $d.Today)}}<span class="badge badge-accent">upcoming</span>{{else}}<span class="badge">waiting for results</span>{{end}}</li>
@@ -101,7 +101,7 @@
 </div>
 
 <div class="panel" style="margin-top:1.1rem">
-  <h2>{{.T "Results"}}</h2>
+  <h2>Results</h2>
   {{if $d.MyResults}}
   <div class="table-wrap"><table>
     <thead><tr><th>Exam</th><th>Total</th><th>GPA</th><th>Grade</th><th>Rank</th><th></th></tr></thead><tbody>

@@ -1,24 +1,24 @@
 {{define "content"}}
-<h1>{{.T "Subjects"}}</h1>
+<h1>Subjects</h1>
 <div class="panel">
   <form method="post" action="/subjects" class="form-row">
     {{template "csrf" .}}
     <div class="field {{if .Errors.name}}has-error{{end}}"><label for="name">New subject</label>
       <input id="name" name="name" value="{{.Value "name"}}" maxlength="100" required>{{template "err" .Errors.name}}</div>
-    <div class="field"><button class="btn">{{.T "Add"}}</button></div>
+    <div class="field"><button class="btn">Add</button></div>
   </form>
 </div>
 <div class="panel"><div class="table-wrap"><table>
-  <thead><tr><th>{{.T "Subject"}}</th><th>Head</th><th></th></tr></thead>
+  <thead><tr><th>Subject</th><th>Head</th><th></th></tr></thead>
   <tbody>
   {{range .Data}}
     <tr><td>{{.Name}}</td><td>{{.Head}}</td>
       <td class="actions">
-        <a class="btn btn-ghost btn-small" href="/subjects/edit?id={{.ID}}">{{$.T "Edit"}}</a>
+        <a class="btn btn-ghost btn-small" href="/subjects/edit?id={{.ID}}">Edit</a>
         <form method="post" action="/subjects/delete" data-confirm="Delete {{.Name}}?">{{template "csrf" $}}
-          <input type="hidden" name="id" value="{{.ID}}"><button class="btn btn-danger btn-small">{{$.T "Delete"}}</button></form>
+          <input type="hidden" name="id" value="{{.ID}}"><button class="btn btn-danger btn-small">Delete</button></form>
       </td></tr>
-  {{else}}<tr><td colspan="3" class="muted">{{$.T "Nothing here yet."}}</td></tr>{{end}}
+  {{else}}<tr><td colspan="3" class="muted">Nothing here yet.</td></tr>{{end}}
   </tbody>
 </table></div></div>
 {{end}}

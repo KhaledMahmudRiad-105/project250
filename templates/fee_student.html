@@ -1,6 +1,6 @@
 {{define "content"}}
 {{$d := .Data}}{{$s := $d.Student}}
-<h1>{{.T "Fees"}} — {{$s.Name}}</h1>
+<h1>Fees — {{$s.Name}}</h1>
 <p class="muted">{{$s.ClassLabel}} · roll {{$s.RollNumber}} · ID {{$s.ID}}</p>
 {{template "feesummary" .}}
 <div class="panel"><div class="table-wrap"><table>

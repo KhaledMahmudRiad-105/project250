@@ -4,9 +4,9 @@
   <form method="post" action="/subjects/edit">
     {{template "csrf" .}}
     <input type="hidden" name="id" value="{{.Value "id"}}">
-    <div class="field {{if .Errors.name}}has-error{{end}}"><label for="name">{{.T "Name"}}</label>
+    <div class="field {{if .Errors.name}}has-error{{end}}"><label for="name">Name</label>
       <input id="name" name="name" value="{{.Value "name"}}" maxlength="100" required>{{template "err" .Errors.name}}</div>
-    <button class="btn">{{.T "Save"}}</button> <a class="btn btn-ghost" href="/subjects">{{.T "Cancel"}}</a>
+    <button class="btn">Save</button> <a class="btn btn-ghost" href="/subjects">Cancel</a>
   </form>
 </div>
 {{end}}

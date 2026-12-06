@@ -1,8 +1,8 @@
 {{define "content"}}
-<h1>{{.T "Subject heads"}}</h1>
+<h1>Subject heads</h1>
 <p class="muted">Only teachers who teach a subject are listed for it.</p>
 <div class="panel"><div class="table-wrap"><table>
-  <thead><tr><th>{{.T "Subject"}}</th><th>Current head</th><th>Change head</th><th></th></tr></thead>
+  <thead><tr><th>Subject</th><th>Current head</th><th>Change head</th><th></th></tr></thead>
   <tbody>
   {{range $h := .Data.Heads}}
     <tr>
@@ -12,9 +12,9 @@
         <input type="hidden" name="subject_id" value="{{$h.SubjectID}}">
         <select name="teacher_id" required style="max-width:240px"><option value="">Choose…</option>
           {{range $.Data.Pairs}}{{if eq .SubjectID $h.SubjectID}}<option value="{{.TeacherID}}" {{if eq .TeacherID $h.TeacherID}}selected{{end}}>{{.TeacherName}}</option>{{end}}{{end}}
-        </select><button class="btn btn-small">{{$.T "Save"}}</button></form></td>
+        </select><button class="btn btn-small">Save</button></form></td>
       <td class="actions">{{if $h.TeacherID}}<form method="post" action="/subject-heads/remove">{{template "csrf" $}}
-        <input type="hidden" name="subject_id" value="{{$h.SubjectID}}"><button class="btn btn-danger btn-small">{{$.T "Remove"}}</button></form>{{end}}</td>
+        <input type="hidden" name="subject_id" value="{{$h.SubjectID}}"><button class="btn btn-danger btn-small">Remove</button></form>{{end}}</td>
     </tr>
   {{end}}
   </tbody>

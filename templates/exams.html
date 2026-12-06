@@ -1,21 +1,21 @@
 {{define "content"}}
-<h1>{{.T "Exams"}}</h1>
+<h1>Exams</h1>
 <div class="panel">
   <h2>New exam</h2>
   <form method="post" action="/exams" class="form-row">{{template "csrf" .}}
-    <div class="field {{if .Errors.name}}has-error{{end}}"><label>{{.T "Name"}}</label><input name="name" value="{{.Value "name"}}" placeholder="e.g. Half-yearly 2026" required maxlength="100">{{template "err" .Errors.name}}</div>
-    <div class="field {{if .Errors.exam_date}}has-error{{end}}"><label>{{.T "Date"}}</label><input type="date" name="exam_date" value="{{.Value "exam_date"}}">{{template "err" .Errors.exam_date}}</div>
+    <div class="field {{if .Errors.name}}has-error{{end}}"><label>Name</label><input name="name" value="{{.Value "name"}}" placeholder="e.g. Half-yearly 2026" required maxlength="100">{{template "err" .Errors.name}}</div>
+    <div class="field {{if .Errors.exam_date}}has-error{{end}}"><label>Date</label><input type="date" name="exam_date" value="{{.Value "exam_date"}}">{{template "err" .Errors.exam_date}}</div>
     <div class="field"><button class="btn">Create</button></div>
   </form>
 </div>
 <div class="panel"><div class="table-wrap"><table>
-  <thead><tr><th>Exam</th><th>{{.T "Date"}}</th><th>Papers</th><th>{{.T "Status"}}</th><th></th></tr></thead><tbody>
+  <thead><tr><th>Exam</th><th>Date</th><th>Papers</th><th>Status</th><th></th></tr></thead><tbody>
   {{range .Data}}
   <tr><td><a href="/exams/view?id={{.ID}}">{{.Name}}</a></td><td>{{.Date}}</td><td>{{.Papers}}</td>
     <td>{{if .Published}}<span class="badge badge-ok">published</span>{{else}}<span class="badge">draft</span>{{end}}</td>
     <td class="actions"><a class="btn btn-ghost btn-small" href="/exams/view?id={{.ID}}">Papers</a>
-      <a class="btn btn-ghost btn-small" href="/results?exam_id={{.ID}}">{{$.T "Results"}}</a>
-      <form method="post" action="/exams/delete" data-confirm="Delete {{.Name}}?">{{template "csrf" $}}<input type="hidden" name="id" value="{{.ID}}"><button class="btn btn-danger btn-small">{{$.T "Delete"}}</button></form></td></tr>
+      <a class="btn btn-ghost btn-small" href="/results?exam_id={{.ID}}">Results</a>
+      <form method="post" action="/exams/delete" data-confirm="Delete {{.Name}}?">{{template "csrf" $}}<input type="hidden" name="id" value="{{.ID}}"><button class="btn btn-danger btn-small">Delete</button></form></td></tr>
   {{else}}<tr><td colspan="5" class="muted">No exams yet.</td></tr>{{end}}
   </tbody></table></div></div>
 {{end}}

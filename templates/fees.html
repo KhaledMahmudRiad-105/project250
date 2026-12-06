@@ -1,11 +1,11 @@
 {{define "content"}}
 {{$d := .Data}}
-<h1>{{.T "Fees"}}</h1>
+<h1>Fees</h1>
 <div class="grid-2">
   <div class="panel">
     <h2>Record a payment</h2>
     <form method="get" class="form-row"><div class="field"><input name="q" value="{{$d.Query}}" placeholder="Student name, roll or ID" required></div>
-      <div class="field"><button class="btn">{{.T "Search"}}</button></div></form>
+      <div class="field"><button class="btn">Search</button></div></form>
     {{if $d.Query}}<ul class="list-plain">{{range $d.Found}}<li><a href="/fees/student?id={{.ID}}">{{.Name}}</a> <span class="muted small">{{.ClassLabel}} · roll {{.RollNumber}} · ID {{.ID}}</span></li>{{else}}<li class="muted">No student found.</li>{{end}}</ul>{{end}}
   </div>
   <div class="panel">
@@ -25,14 +25,14 @@
 <div class="panel">
   <h2>Fee types</h2>
   <form method="post" action="/fees/types" class="form-row">{{template "csrf" .}}
-    <div class="field"><label>{{.T "Class"}}</label><select name="class_id" required><option value="">Choose…</option>{{range $d.Classes}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></div>
-    <div class="field"><label>{{.T "Name"}}</label><input name="name" placeholder="Tuition, Exam fee…" maxlength="60" required></div>
+    <div class="field"><label>Class</label><select name="class_id" required><option value="">Choose…</option>{{range $d.Classes}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></div>
+    <div class="field"><label>Name</label><input name="name" placeholder="Tuition, Exam fee…" maxlength="60" required></div>
     <div class="field"><label>Amount (৳)</label><input name="amount" inputmode="decimal" required></div>
-    <div class="field"><button class="btn">{{.T "Add"}}</button></div>
+    <div class="field"><button class="btn">Add</button></div>
   </form>
-  <div class="table-wrap"><table><thead><tr><th>{{.T "Class"}}</th><th>Fee</th><th>Amount</th><th></th></tr></thead><tbody>
+  <div class="table-wrap"><table><thead><tr><th>Class</th><th>Fee</th><th>Amount</th><th></th></tr></thead><tbody>
   {{range $d.FeeTypes}}<tr><td>{{.ClassName}}</td><td>{{.Name}}</td><td>{{money .Amount}}</td>
-    <td class="actions"><form method="post" action="/fees/types/delete" data-confirm="Delete {{.Name}}?">{{template "csrf" $}}<input type="hidden" name="id" value="{{.ID}}"><button class="btn btn-danger btn-small">{{$.T "Delete"}}</button></form></td></tr>
+    <td class="actions"><form method="post" action="/fees/types/delete" data-confirm="Delete {{.Name}}?">{{template "csrf" $}}<input type="hidden" name="id" value="{{.ID}}"><button class="btn btn-danger btn-small">Delete</button></form></td></tr>
   {{else}}<tr><td colspan="4" class="muted">No fee types yet.</td></tr>{{end}}
   </tbody></table></div>
 </div>

@@ -1,11 +1,11 @@
 {{define "content"}}
 {{$d := .Data}}
-<h1>{{.T "Timetable"}}</h1>
+<h1>Timetable</h1>
 {{if $d.Classes}}
 <div class="panel no-print"><form method="get" class="form-row">
-  <div class="field"><label>{{.T "Class"}}</label><select name="class_id" data-autosubmit><option value="">—</option>
+  <div class="field"><label>Class</label><select name="class_id" data-autosubmit><option value="">—</option>
     {{range $d.Classes}}<option value="{{.ID}}" {{if eq .ID $d.ClassID}}selected{{end}}>{{.Name}}</option>{{end}}</select></div>
-  <div class="field"><label>or {{.T "Teacher"}}</label><select name="teacher_id" data-autosubmit><option value="">—</option>
+  <div class="field"><label>or Teacher</label><select name="teacher_id" data-autosubmit><option value="">—</option>
     {{range $d.Teachers}}<option value="{{.ID}}" {{if eq .ID $d.TeacherID}}selected{{end}}>{{.Name}}</option>{{end}}</select></div>
 </form></div>
 {{end}}
@@ -20,7 +20,7 @@
     {{else}}<span class="muted">·</span>{{end}}</td>{{end}}
   </tr>{{end}}
   </tbody></table></div>
-  <button class="btn btn-ghost btn-small no-print" onclick="window.print()">{{.T "Print"}}</button>
+  <button class="btn btn-ghost btn-small no-print" onclick="window.print()">Print</button>
 </div>
 {{else}}<p class="muted">Choose a class or a teacher.</p>{{end}}
 
@@ -31,12 +31,12 @@
     <input type="hidden" name="class_id" value="{{$d.ClassID}}">
     <div class="field"><label>Day</label><select name="day">{{range $d.Days}}<option value="{{.Num}}">{{.Name}}</option>{{end}}</select></div>
     <div class="field"><label>Period</label><select name="period">{{range $d.Periods}}<option>{{.}}</option>{{end}}</select></div>
-    <div class="field"><label>{{.T "Subject"}}</label><select name="subject_id" required data-filter-target="ttTeacher"><option value="">Choose…</option>
+    <div class="field"><label>Subject</label><select name="subject_id" required data-filter-target="ttTeacher"><option value="">Choose…</option>
       {{range $d.ClassSubjects}}<option value="{{.SubjectID}}" data-group="{{.SubjectID}}">{{.SubjectName}}</option>{{end}}</select></div>
-    <div class="field"><label>{{.T "Teacher"}}</label><select name="teacher_id" id="ttTeacher" required><option value="">Choose…</option>
+    <div class="field"><label>Teacher</label><select name="teacher_id" id="ttTeacher" required><option value="">Choose…</option>
       {{range $d.Pairs}}<option value="{{.TeacherID}}" data-group="{{.SubjectID}}">{{.TeacherName}}</option>{{end}}</select></div>
     <div class="field"><label>Room</label><input name="room" maxlength="20"></div>
-    <div class="field"><button class="btn">{{.T "Add"}}</button></div>
+    <div class="field"><button class="btn">Add</button></div>
   </form>
   <p class="muted small">A class can only have one lesson per period, and a teacher can only be in one class per period.</p>
 </div>

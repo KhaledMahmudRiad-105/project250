@@ -1,26 +1,25 @@
 {{define "layout"}}<!doctype html>
-<html lang="{{.Lang}}" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{.T .Title}} | {{.T "School Management System"}}</title>
+  <title>{{.Title}} | School Management System</title>
   <link rel="icon" href="/static/img/logo.svg">
   <link rel="stylesheet" href="/static/css/app.css">
-  <script>try { document.documentElement.setAttribute("data-theme", localStorage.getItem("theme") || "dark"); } catch (e) {}</script>
 </head>
 <body class="{{block "bodyclass" .}}{{end}}">
 {{if .Nav}}
 <div class="shell">
   <aside class="sidebar" id="sidebar">
-    <a class="brand" href="/"><img src="/static/img/logo.svg" alt=""><span>{{.T "School Management System"}}</span></a>
+    <a class="brand" href="/"><img src="/static/img/logo.svg" alt=""><span>School Management System</span></a>
 
     <nav class="side-nav" aria-label="Main">
-      <a href="/" class="side-link side-home {{if eq .Path "/"}}active{{end}}">{{.T "Dashboard"}}</a>
+      <a href="/" class="side-link side-home {{if eq .Path "/"}}active{{end}}">Dashboard</a>
       {{range .Nav}}
       <details class="side-group" {{if .Open}}open{{end}}>
-        <summary>{{$.T .Title}}</summary>
+        <summary>{{.Title}}</summary>
         <div class="side-items">
-          {{range .Items}}<a href="{{.URL}}" class="side-link {{if .Active}}active{{end}}">{{$.T .Title}}</a>{{end}}
+          {{range .Items}}<a href="{{.URL}}" class="side-link {{if .Active}}active{{end}}">{{.Title}}</a>{{end}}
         </div>
       </details>
       {{end}}
@@ -29,11 +28,11 @@
     {{with .User}}
     <div class="side-user">
       <span class="avatar">{{initial .DisplayName}}</span>
-      <div class="side-user-text"><b>{{.DisplayName}}</b><small>{{$.T (roleTitle .Role)}}</small></div>
+      <div class="side-user-text"><b>{{.DisplayName}}</b><small>{{roleTitle .Role}}</small></div>
     </div>
     <div class="side-actions">
-      <a href="/password">{{$.T "Password"}}</a>
-      <form method="post" action="/logout">{{template "csrf" $}}<button>{{$.T "Logout"}}</button></form>
+      <a href="/password">Password</a>
+      <form method="post" action="/logout">{{template "csrf" $}}<button>Logout</button></form>
     </div>
     {{end}}
   </aside>
@@ -42,26 +41,18 @@
   <div class="main">
     <header class="topbar no-print">
       <button type="button" class="icon-btn menu-btn" data-open-sidebar aria-label="Open menu">☰</button>
-      <div class="tools">
-        <a class="icon-btn" href="/messages" title="{{.T "Messages"}}" aria-label="{{.T "Messages"}}">✉{{if .Unread}}<span class="badge-count">{{.Unread}}</span>{{end}}</a>
-        {{template "langtoggle" .}}
-        <button type="button" class="icon-btn" data-theme-toggle aria-label="Theme">☀</button>
-      </div>
+      <span class="topbar-title">School Management System</span>
     </header>
     <main class="container">
       {{with .Flash}}<div class="flash flash-{{$.FlashKind}}" role="status">{{.}}</div>{{end}}
       {{template "content" .}}
     </main>
-    <footer class="footer">{{.T "School Management System"}} · Project 250</footer>
+    <footer class="footer">School Management System · Project 250</footer>
   </div>
 </div>
 {{else}}
 <header class="auth-top">
-  <a class="brand" href="/login"><img src="/static/img/logo.svg" alt=""><span>{{.T "School Management System"}}</span></a>
-  <div class="tools">
-    {{template "langtoggle" .}}
-    <button type="button" class="icon-btn" data-theme-toggle aria-label="Theme">☀</button>
-  </div>
+  <a class="brand" href="/login"><img src="/static/img/logo.svg" alt=""><span>School Management System</span></a>
 </header>
 <main class="{{block "mainclass" .}}container{{end}}">
   {{with .Flash}}<div class="flash flash-{{$.FlashKind}}" role="status">{{.}}</div>{{end}}
@@ -71,8 +62,6 @@
 <script src="/static/js/app.js"></script>
 </body>
 </html>{{end}}
-
-{{define "langtoggle"}}<span class="lang"><a href="/lang?l=en" class="{{if eq .Lang "en"}}on{{end}}">EN</a><a href="/lang?l=bn" class="{{if eq .Lang "bn"}}on{{end}}">বাং</a></span>{{end}}
 
 {{define "csrf"}}<input type="hidden" name="csrf_token" value="{{.CSRF}}">{{end}}
 

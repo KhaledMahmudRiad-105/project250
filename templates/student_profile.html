@@ -3,14 +3,14 @@
 {{template "childpicker" .}}
 <div class="page-head">
   <h1>{{$s.Name}}</h1>
-  {{if eq .User.Role "admin"}}<a class="btn" href="/students/edit?id={{$s.ID}}">{{.T "Edit"}}</a>{{end}}
+  {{if eq .User.Role "admin"}}<a class="btn" href="/students/edit?id={{$s.ID}}">Edit</a>{{end}}
 </div>
 <div class="panel" style="display:flex;gap:1.5rem;flex-wrap:wrap">
   {{if $s.Photo}}<img class="photo photo-lg" src="/uploads/students/{{$s.Photo}}" alt="Photo of {{$s.Name}}">{{else}}<div class="photo photo-lg"></div>{{end}}
   <table style="flex:1;min-width:260px">
     <tr><th>Student ID</th><td>S{{printf "%04d" $s.ID}}</td></tr>
-    <tr><th>{{.T "Class"}}</th><td>{{$s.ClassLabel}}</td></tr>
-    <tr><th>{{.T "Roll"}}</th><td>{{$s.RollNumber}}</td></tr>
+    <tr><th>Class</th><td>{{$s.ClassLabel}}</td></tr>
+    <tr><th>Roll</th><td>{{$s.RollNumber}}</td></tr>
     <tr><th>Date of birth</th><td>{{$s.DateOfBirth}}</td></tr>
     <tr><th>Gender</th><td>{{$s.Gender}}</td></tr>
     <tr><th>Address</th><td>{{$s.Address}}</td></tr>
@@ -18,7 +18,7 @@
   </table>
 </div>
 <div class="panel">
-  <h2>{{.T "Parents"}}</h2>
+  <h2>Parents</h2>
   <ul class="list-plain">
   {{range .Data.Parents}}<li><b>{{.Name}}</b> <span class="badge">{{.Children}}</span> {{.Phone}} {{.Email}}</li>
   {{else}}<li class="muted">No parent linked.</li>{{end}}

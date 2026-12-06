@@ -122,21 +122,14 @@ func (a *App) loadTemplates() error {
 type View struct {
 	Title     string
 	User      *store.User
-	Lang      string
 	CSRF      string
 	Flash     string
 	FlashKind string // "ok" or "error"
 	Nav       []NavGroup
-	Unread    int
 	Path      string
 	Form      map[string]string // what the user typed (kept after a validation error)
 	Errors    map[string]string // field name -> message
 	Data      any
-}
-
-// T translates a piece of text into the current language (see i18n.go).
-func (v View) T(text string) string {
-	return translate(v.Lang, text)
 }
 
 // Value returns what the user typed into a field (empty string if nothing).
@@ -175,7 +168,6 @@ func (a *App) render(w http.ResponseWriter, r *http.Request, status int, page st
 // fillView adds everything the layout needs: user, language, CSRF token, flash, nav.
 func (a *App) fillView(w http.ResponseWriter, r *http.Request, v *View) {
 	v.User = currentUser(r)
-	v.Lang = language(r)
 	v.CSRF = csrfToken(r)
 	v.Path = r.URL.Path
 	v.Flash, v.FlashKind = takeFlash(w, r)
@@ -184,7 +176,6 @@ func (a *App) fillView(w http.ResponseWriter, r *http.Request, v *View) {
 	}
 	if v.User != nil {
 		v.Nav = navFor(v.User.Role, r.URL.Path)
-		v.Unread, _ = a.Store.UnreadCount(v.User.ID)
 	}
 }
 

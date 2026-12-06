@@ -1,10 +1,10 @@
 {{define "content"}}
-<h1>{{.T "My subjects"}}</h1>
+<h1>My subjects</h1>
 <div class="panel"><div class="table-wrap"><table>
-  <thead><tr><th>{{.T "Class"}}</th><th>{{.T "Subject"}}</th><th></th></tr></thead><tbody>
+  <thead><tr><th>Class</th><th>Subject</th><th></th></tr></thead><tbody>
   {{range .Data}}<tr><td>{{.ClassName}}</td><td>{{.SubjectName}}</td>
-    <td class="actions"><a class="btn btn-ghost btn-small" href="/marks">{{$.T "Enter marks"}}</a>
-      <a class="btn btn-ghost btn-small" href="/homework?class_id={{.ClassID}}">{{$.T "Homework"}}</a></td></tr>
+    <td class="actions"><a class="btn btn-ghost btn-small" href="/marks">Enter marks</a>
+      <a class="btn btn-ghost btn-small" href="/homework?class_id={{.ClassID}}">Homework</a></td></tr>
   {{else}}<tr><td colspan="3" class="muted">No subjects assigned to you in any class yet.</td></tr>{{end}}
   </tbody></table></div></div>
 {{end}}

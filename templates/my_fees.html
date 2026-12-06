@@ -1,7 +1,7 @@
 {{define "content"}}
 {{$d := .Data}}
 {{template "childpicker" .}}
-<h1>{{.T "Fees and dues"}} — {{$d.Student.Name}}</h1>
+<h1>Fees and dues — {{$d.Student.Name}}</h1>
 <div class="stats">
   <div class="stat"><b>{{money $d.Total}}</b><span>Billed</span></div>
   <div class="stat"><b>{{money $d.Paid}}</b><span>Paid</span></div>

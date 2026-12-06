@@ -1,6 +1,6 @@
 {{define "content"}}
 {{$d := .Data}}
-<h1>{{.T "Import students"}}</h1>
+<h1>Import students</h1>
 <div class="panel">
   <p>Upload or paste a CSV file. The first line must be the header <code>class,roll,student_name</code>.
      Optional columns: <code>date_of_birth</code> (2014-03-25), <code>gender</code>, <code>guardian_name</code>, <code>guardian_phone</code>.
@@ -17,14 +17,14 @@
   <h2>Preview</h2>
   <p><span class="badge badge-ok">{{$d.Good}} ready</span> <span class="badge {{if $d.Bad}}badge-danger{{end}}">{{$d.Bad}} with problems (will be skipped)</span></p>
   <div class="table-wrap"><table>
-    <thead><tr><th>Line</th><th>{{.T "Class"}}</th><th>{{.T "Roll"}}</th><th>{{.T "Name"}}</th><th>Check</th></tr></thead><tbody>
+    <thead><tr><th>Line</th><th>Class</th><th>Roll</th><th>Name</th><th>Check</th></tr></thead><tbody>
     {{range $d.Rows}}<tr><td>{{.Line}}</td><td>{{.Class}}</td><td>{{.Student.RollNumber}}</td><td>{{.Student.Name}}</td>
       <td>{{if .Error}}<span class="field-error">{{.Error}}</span>{{else}}<span class="badge badge-ok">OK</span>{{end}}</td></tr>{{end}}
     </tbody></table></div>
   {{if $d.Good}}
   <form method="post" action="/import" style="margin-top:1rem">{{template "csrf" .}}
     <textarea name="csv" hidden>{{.Value "csv"}}</textarea>
-    <button class="btn">Import {{$d.Good}} students</button> <a class="btn btn-ghost" href="/import">{{.T "Cancel"}}</a>
+    <button class="btn">Import {{$d.Good}} students</button> <a class="btn btn-ghost" href="/import">Cancel</a>
   </form>{{end}}
 </div>
 {{end}}{{end}}

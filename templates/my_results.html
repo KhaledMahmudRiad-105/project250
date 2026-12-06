@@ -1,7 +1,7 @@
 {{define "content"}}
 {{$d := .Data}}
 {{template "childpicker" .}}
-<h1>{{.T "My results"}} — {{$d.Student.Name}}</h1>
+<h1>My results — {{$d.Student.Name}}</h1>
 <div class="panel"><ul class="list-plain">
 {{range $d.Exams}}<li><a href="/results/card?exam_id={{.ID}}&student_id={{$d.Student.ID}}">{{.Name}}</a> <span class="muted small">{{.Date}}</span></li>
 {{else}}<li class="muted">No published results yet.</li>{{end}}
