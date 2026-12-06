@@ -6,11 +6,11 @@
     {{template "csrf" .}}
     <div class="field"><label>Class subject</label>
       <select name="class_subject_id" required data-filter-target="teacherSelect"><option value="">Choose…</option>
-        {{range .Data.ClassSubjects}}<option value="{{.ID}}" data-subject="{{.SubjectID}}">{{.ClassName}} — {{.SubjectName}}{{if .Teachers}} ({{.Teachers}}){{end}}</option>{{end}}
+        {{range .Data.ClassSubjects}}<option value="{{.ID}}" data-group="{{.SubjectID}}">{{.ClassName}} — {{.SubjectName}}{{if .Teachers}} ({{.Teachers}}){{end}}</option>{{end}}
       </select></div>
     <div class="field"><label>{{.T "Teacher"}}</label>
       <select name="teacher_id" id="teacherSelect" required><option value="">Choose…</option>
-        {{range .Data.Pairs}}<option value="{{.TeacherID}}" data-subject="{{.SubjectID}}">{{.TeacherName}} ({{.SubjectName}})</option>{{end}}
+        {{range .Data.Pairs}}<option value="{{.TeacherID}}" data-group="{{.SubjectID}}">{{.TeacherName}} ({{.SubjectName}})</option>{{end}}
       </select></div>
     <div class="field"><button class="btn">Assign</button></div>
   </form>

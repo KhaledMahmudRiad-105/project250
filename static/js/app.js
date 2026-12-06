@@ -41,15 +41,16 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   });
 
-  // Only show teachers who teach the chosen subject:
-  // <select data-filter-target="teacherSelect"> options carry data-subject.
+  // Show only matching options in a second dropdown (teachers for a subject,
+  // sections for a class):
+  // <select data-filter-target="otherSelect">; both selects' options carry data-group.
   document.querySelectorAll("[data-filter-target]").forEach(function (select) {
     var target = document.getElementById(select.getAttribute("data-filter-target"));
     function filter() {
       var chosen = select.options[select.selectedIndex];
-      var subject = chosen ? chosen.getAttribute("data-subject") : "";
+      var group = chosen ? chosen.getAttribute("data-group") : "";
       Array.prototype.forEach.call(target.options, function (opt) {
-        var match = !opt.value || !subject || opt.getAttribute("data-subject") === subject;
+        var match = !opt.value || !group || opt.getAttribute("data-group") === group;
         opt.hidden = !match;
         if (!match && opt.selected) target.value = "";
       });
