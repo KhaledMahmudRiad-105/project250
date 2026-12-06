@@ -224,7 +224,7 @@ func (a *App) StudentDelete(w http.ResponseWriter, r *http.Request) {
 	switch {
 	case errors.Is(err, store.ErrInUse):
 		a.redirectError(w, r, back(r, "/students"),
-			"This student has attendance or marks and cannot be deleted.")
+			"This student has attendance, marks or fee records and cannot be deleted.")
 	case errors.Is(err, store.ErrNotFound):
 		a.notFound(w, r)
 	case store.IsForeignKey(err):

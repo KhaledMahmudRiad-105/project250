@@ -1,0 +1,20 @@
+{{define "content"}}
+{{$d := .Data}}
+{{template "childpicker" .}}
+<h1>{{.T "Fees and dues"}} — {{$d.Student.Name}}</h1>
+<div class="stats">
+  <div class="stat"><b>{{money $d.Total}}</b><span>Billed</span></div>
+  <div class="stat"><b>{{money $d.Paid}}</b><span>Paid</span></div>
+  <div class="stat"><b>{{money $d.Due}}</b><span>Due</span></div>
+</div>
+<div class="panel"><div class="table-wrap"><table>
+  <thead><tr><th>Month</th><th>Fee</th><th>Amount</th><th>Paid</th><th>Due</th><th>Due date</th></tr></thead><tbody>
+  {{range $d.Invoices}}<tr><td>{{.Month}}</td><td>{{.FeeName}}</td><td>{{money .Amount}}</td><td>{{money .Paid}}</td>
+    <td>{{if gt .Due 0.0}}<b>{{money .Due}}</b>{{else}}<span class="badge badge-ok">paid</span>{{end}}</td><td>{{.DueDate}}</td></tr>
+  {{else}}<tr><td colspan="6" class="muted">No fees billed.</td></tr>{{end}}
+  </tbody></table></div></div>
+<div class="panel"><h2>Receipts</h2><ul class="list-plain">
+  {{range $d.Payments}}<li>{{.PaidOn}} · {{money .Amount}} · {{.Invoice.FeeName}} {{.Invoice.Month}} — <a href="/fees/receipt?id={{.ID}}">receipt #{{.ID}}</a></li>
+  {{else}}<li class="muted">No payments yet.</li>{{end}}
+</ul></div>
+{{end}}

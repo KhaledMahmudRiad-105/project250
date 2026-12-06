@@ -130,7 +130,8 @@ func (s *Store) SetStudentPhoto(id int64, file string) (old string, err error) {
 func (s *Store) DeleteStudent(id int64) error {
 	used, err := s.exists(`
 		SELECT (SELECT COUNT(*) FROM attendance WHERE student_id = ?) +
-		       (SELECT COUNT(*) FROM marks WHERE student_id = ?)`, id, id)
+		       (SELECT COUNT(*) FROM marks WHERE student_id = ?) +
+		       (SELECT COUNT(*) FROM invoices WHERE student_id = ?)`, id, id, id)
 	if err != nil {
 		return err
 	}
@@ -138,7 +139,8 @@ func (s *Store) DeleteStudent(id int64) error {
 		return ErrInUse
 	}
 	return s.deleteWithAccount("student_id", "DELETE FROM students WHERE id = ?", id,
-		"DELETE FROM parent_students WHERE student_id = ?")
+		"DELETE FROM parent_students WHERE student_id = ?",
+		"DELETE FROM report_remarks WHERE student_id = ?")
 }
 
 // deleteWithAccount deletes a person and their login account in one transaction.

@@ -1,0 +1,36 @@
+{{define "content"}}
+{{$d := .Data}}{{$s := $d.Student}}
+<h1>{{.T "Fees"}} — {{$s.Name}}</h1>
+<p class="muted">{{$s.ClassLabel}} · roll {{$s.RollNumber}} · ID {{$s.ID}}</p>
+{{template "feesummary" .}}
+<div class="panel"><div class="table-wrap"><table>
+  <thead><tr><th>Month</th><th>Fee</th><th>Amount</th><th>Paid</th><th>Due</th><th>Record payment</th></tr></thead><tbody>
+  {{range $d.Invoices}}
+  <tr><td>{{.Month}}</td><td>{{.FeeName}}</td><td>{{money .Amount}}</td><td>{{money .Paid}}</td>
+    <td>{{if gt .Due 0.0}}<b>{{money .Due}}</b>{{if lt .DueDate $d.Today}} <span class="badge badge-danger">overdue</span>{{end}}{{else}}<span class="badge badge-ok">paid</span>{{end}}</td>
+    <td>{{if gt .Due 0.0}}<form method="post" action="/fees/pay" class="form-row" style="flex-wrap:nowrap">{{template "csrf" $}}
+      <input type="hidden" name="invoice_id" value="{{.ID}}">
+      <input name="amount" value="{{printf "%.2f" .Due}}" inputmode="decimal" style="width:100px" required>
+      <input type="date" name="paid_on" value="{{$d.Today}}" max="{{$d.Today}}" style="width:150px" required>
+      <select name="method" style="width:100px">{{range $d.Methods}}<option>{{.}}</option>{{end}}</select>
+      <input name="reference" placeholder="ref" style="width:90px" maxlength="60">
+      <button class="btn btn-small">Pay</button></form>{{end}}</td></tr>
+  {{else}}<tr><td colspan="6" class="muted">No invoices.</td></tr>{{end}}
+  </tbody></table></div></div>
+{{template "paymentlist" .}}
+{{end}}
+
+{{define "feesummary"}}
+<div class="stats">
+  <div class="stat"><b>{{money .Data.Total}}</b><span>Billed</span></div>
+  <div class="stat"><b>{{money .Data.Paid}}</b><span>Paid</span></div>
+  <div class="stat"><b>{{money .Data.Due}}</b><span>Due</span></div>
+</div>
+{{end}}
+
+{{define "paymentlist"}}
+<div class="panel"><h2>Payments</h2><ul class="list-plain">
+  {{range .Data.Payments}}<li>{{.PaidOn}} · {{money .Amount}} · {{.Method}} · {{.Invoice.FeeName}} {{.Invoice.Month}} — <a href="/fees/receipt?id={{.ID}}">receipt #{{.ID}}</a></li>
+  {{else}}<li class="muted">No payments yet.</li>{{end}}
+</ul></div>
+{{end}}
