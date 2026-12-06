@@ -1,0 +1,46 @@
+{{define "content"}}
+{{with .Data}}
+<div class="hello">
+  <h1>{{$.T "Hello"}}, {{if $.User}}{{$.User.DisplayName}}{{else}}admin{{end}}</h1>
+  {{if $.User}}<span class="badge badge-accent">{{$.T (roleTitle $.User.Role)}}</span>{{end}}
+</div>
+{{if $.User}}
+<p class="muted small">{{if $.User.PreviousLoginAt}}{{$.T "Last sign-in"}}: {{datetime $.User.PreviousLoginAt}}{{else}}{{$.T "First sign-in"}}{{end}}</p>
+{{end}}
+
+{{with .Stats}}
+<div class="stats">
+  <div class="stat"><b>{{.Students}}</b><span>{{$.T "Total students"}}</span></div>
+  <div class="stat"><b>{{.Teachers}}</b><span>{{$.T "Total teachers"}}</span></div>
+  <div class="stat"><b>{{.Classes}}</b><span>{{$.T "Total classes"}}</span></div>
+  <div class="stat"><b>{{if .AttendanceMarked}}{{pct .AttendancePercent}}{{else}}—{{end}}</b><span>{{$.T "Today's attendance"}}</span></div>
+  <div class="stat"><b>{{money .UnpaidFees}}</b><span>{{$.T "Unpaid fees"}}</span></div>
+  <div class="stat"><b>{{.UpcomingEvents}}</b><span>{{$.T "Upcoming events"}}</span></div>
+</div>
+{{end}}
+
+{{if or .Events .Birthdays .Notices}}
+<div class="grid-2" style="margin-top:1rem">
+  {{if .Notices}}<div class="panel"><h3>{{$.T "Pinned notices"}}</h3><ul class="list-plain">
+    {{range .Notices}}<li><a href="/notices">{{.Title}}</a> <span class="muted small">{{.CreatedAt}}</span></li>{{end}}
+  </ul></div>{{end}}
+  {{if .Events}}<div class="panel"><h3>{{$.T "Upcoming events"}}</h3><ul class="list-plain">
+    {{range .Events}}<li><span class="badge">{{.Kind}}</span> {{.Title}} <span class="muted small">{{.Date}}</span></li>{{end}}
+  </ul></div>{{end}}
+  {{if .Birthdays}}<div class="panel"><h3>🎂 {{$.T "Birthdays"}}</h3><ul class="list-plain">
+    {{range .Birthdays}}<li>{{.Name}} <span class="muted small">{{.ClassName}} · {{.Day}}{{if eq .InDays 0}} · today!{{end}}</span></li>{{end}}
+  </ul></div>{{end}}
+</div>
+{{end}}
+
+<p class="muted">{{$.T "What would you like to do today?"}}</p>
+{{range .Sections}}
+  <h2 class="section-title" id="{{.Key}}">{{$.T .Title}}</h2>
+  <div class="cards">
+    {{range .Cards}}{{if not .Extra}}
+    <a class="card" href="{{.URL}}"><h3>{{$.T .Title}}</h3><p>{{$.T .Desc}}</p></a>
+    {{end}}{{end}}
+  </div>
+{{end}}
+{{end}}
+{{end}}

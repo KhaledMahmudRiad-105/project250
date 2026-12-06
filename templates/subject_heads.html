@@ -1,104 +1,22 @@
-
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Subject Head Assignment</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 40px;
-        }
-
-        table {
-            border-collapse: collapse;
-            width: 100%;
-        }
-
-        th, td {
-            border: 1px solid #ddd;
-            padding: 10px;
-            text-align: left;
-        }
-
-        th {
-            background: #f2f2f2;
-        }
-
-        select, button {
-            padding: 8px;
-        }
-
-        button {
-            cursor: pointer;
-        }
-
-        .message {
-            color: green;
-            margin-bottom: 15px;
-        }
-    </style>
-</head>
-<body>
-    <h1>Subject Head Assignment</h1>
-
-    <p><a href="/">Back to Dashboard</a></p>
-
-    {{if .Message}}
-    <p class="message">{{.Message}}</p>
-    {{end}}
-
-    <table>
-        <tr>
-            <th>Subject</th>
-            <th>Current Subject Head</th>
-            <th>Assign / Change</th>
-            <th>Action</th>
-        </tr>
-
-        {{range .Assignments}}
-        <tr>
-            <td>{{.SubjectName}}</td>
-
-            <td>
-                {{if .Assigned}}
-                    {{.HeadName}}
-                {{else}}
-                    Not assigned
-                {{end}}
-            </td>
-
-            <td>
-                {{if .Teachers}}
-                <form method="POST" action="/subject-heads/assign">
-                    <input type="hidden" name="subject_id" value="{{.SubjectID}}">
-
-                    <select name="teacher_id" required>
-                        <option value="">Select teacher</option>
-                        {{range .Teachers}}
-                        <option value="{{.ID}}">{{.Name}}</option>
-                        {{end}}
-                    </select>
-
-                    <button type="submit">Assign</button>
-                </form>
-                {{else}}
-                    <small>No eligible teachers</small>
-                {{end}}
-            </td>
-
-            <td>
-                {{if .Assigned}}
-                <form method="POST" action="/subject-heads/remove"
-                      onsubmit="return confirm('Remove this Subject Head?');">
-                    <input type="hidden" name="subject_id" value="{{.SubjectID}}">
-                    <button type="submit">Remove</button>
-                </form>
-                {{else}}
-                    -
-                {{end}}
-            </td>
-        </tr>
-        {{end}}
-    </table>
-</body>
-</html>
+{{define "content"}}
+<h1>{{.T "Subject heads"}}</h1>
+<p class="muted">Only teachers who teach a subject are listed for it.</p>
+<div class="panel"><div class="table-wrap"><table>
+  <thead><tr><th>{{.T "Subject"}}</th><th>Current head</th><th>Change head</th><th></th></tr></thead>
+  <tbody>
+  {{range $h := .Data.Heads}}
+    <tr>
+      <td>{{$h.SubjectName}}</td>
+      <td>{{if $h.TeacherName}}{{$h.TeacherName}}{{else}}<span class="muted">none</span>{{end}}</td>
+      <td><form method="post" action="/subject-heads/assign" class="form-row">{{template "csrf" $}}
+        <input type="hidden" name="subject_id" value="{{$h.SubjectID}}">
+        <select name="teacher_id" required style="max-width:240px"><option value="">Choose…</option>
+          {{range $.Data.Pairs}}{{if eq .SubjectID $h.SubjectID}}<option value="{{.TeacherID}}" {{if eq .TeacherID $h.TeacherID}}selected{{end}}>{{.TeacherName}}</option>{{end}}{{end}}
+        </select><button class="btn btn-small">{{$.T "Save"}}</button></form></td>
+      <td class="actions">{{if $h.TeacherID}}<form method="post" action="/subject-heads/remove">{{template "csrf" $}}
+        <input type="hidden" name="subject_id" value="{{$h.SubjectID}}"><button class="btn btn-danger btn-small">{{$.T "Remove"}}</button></form>{{end}}</td>
+    </tr>
+  {{end}}
+  </tbody>
+</table></div></div>
+{{end}}

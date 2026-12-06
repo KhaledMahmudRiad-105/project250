@@ -1,0 +1,9 @@
+{{define "content"}}
+<div class="panel" style="max-width:560px;margin:3rem auto;text-align:center">
+  <h1 style="font-size:3rem;color:var(--accent-2)">{{.Data.Status}}</h1>
+  <h2>{{.T .Title}}</h2>
+  <p class="muted">{{.Data.Message}}</p>
+  <p><a class="btn btn-ghost" href="javascript:history.back()">{{.T "Back"}}</a>
+     <a class="btn" href="/">{{.T "Go to dashboard"}}</a></p>
+</div>
+{{end}}

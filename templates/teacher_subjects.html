@@ -1,154 +1,25 @@
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Teacher-Subject Assignment | Project250</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f7fb;
-            color: #1f2937;
-            margin: 0;
-            padding: 30px 20px;
-        }
-
-        .container {
-            max-width: 1000px;
-            margin: auto;
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 4px 20px #00000010;
-        }
-
-        h1 { color: #2563eb; }
-
-        h2 {
-            margin-top: 30px;
-            font-size: 20px;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
-        }
-
-        th, td {
-            padding: 12px;
-            border-bottom: 1px solid #e5e7eb;
-            text-align: left;
-        }
-
-        th { background: #f3f4f6; }
-
-        select {
-            padding: 9px;
-            border: 1px solid #d1d5db;
-            border-radius: 6px;
-            min-width: 200px;
-            margin-right: 8px;
-            margin-bottom: 8px;
-        }
-
-        button {
-            padding: 9px 14px;
-            border: none;
-            border-radius: 6px;
-            background: #2563eb;
-            color: white;
-            cursor: pointer;
-        }
-
-        .remove { background: #dc2626; }
-
-        .message {
-            color: #15803d;
-            font-weight: bold;
-        }
-
-        a {
-            color: #2563eb;
-            text-decoration: none;
-        }
-
-        .empty {
-            color: #6b7280;
-            padding: 15px 0;
-        }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <a href="/">&#8592; Dashboard</a>
-
-        <h1>Teacher-Subject Assignment</h1>
-        <p>A teacher can be assigned multiple subjects. Each assignment is managed separately.</p>
-
-        {{if .Message}}
-        <p class="message">{{.Message}}</p>
-        {{end}}
-
-        <h2>Assign a Subject</h2>
-
-        <form method="POST" action="/teacher-subjects/assign">
-            <select name="teacher_id" required>
-                <option value="">Select teacher</option>
-                {{range .Teachers}}
-                <option value="{{.ID}}">{{.Name}}</option>
-                {{end}}
-            </select>
-
-            <select name="subject_id" required>
-                <option value="">Select subject</option>
-                {{range .Subjects}}
-                <option value="{{.ID}}">{{.Name}}</option>
-                {{end}}
-            </select>
-
-            <button type="submit">Assign Subject</button>
-        </form>
-
-        <h2>Current Assignments</h2>
-
-        {{if .Assignments}}
-        <table>
-            <thead>
-                <tr>
-                    <th>Teacher</th>
-                    <th>Subject</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                {{range .Assignments}}
-                <tr>
-                    <td>{{.TeacherName}}</td>
-                    <td>{{.SubjectName}}</td>
-                    <td>
-                        <form method="POST" action="/teacher-subjects/remove"
-                              onsubmit="return confirm('Remove this subject assignment?')">
-                            <input type="hidden" name="teacher_id" value="{{.TeacherID}}">
-                            <input type="hidden" name="subject_id" value="{{.SubjectID}}">
-                            <button type="submit" class="remove">Remove</button>
-                        </form>
-                    </td>
-                </tr>
-                {{end}}
-            </tbody>
-        </table>
-        {{else}}
-        <p class="empty">No subject assignments found.</p>
-        {{end}}
-
-        <p>
-            <a href="/teachers">Manage Teachers</a> |
-            <a href="/subjects">Manage Subjects</a> |
-            <a href="/subject-heads">Subject Heads</a>
-        </p>
-    </div>
-</body>
-</html>
+{{define "content"}}
+<h1>{{.T "Teacher subjects"}}</h1>
+<p class="muted">A teacher can only head a subject, or teach it in a class, after it is assigned here.</p>
+<div class="panel">
+  <form method="post" action="/teacher-subjects/assign" class="form-row">
+    {{template "csrf" .}}
+    <div class="field"><label>{{.T "Teacher"}}</label><select name="teacher_id" required><option value="">Choose…</option>
+      {{range .Data.Teachers}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></div>
+    <div class="field"><label>{{.T "Subject"}}</label><select name="subject_id" required><option value="">Choose…</option>
+      {{range .Data.Subjects}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></div>
+    <div class="field"><button class="btn">Assign</button></div>
+  </form>
+</div>
+<div class="panel"><div class="table-wrap"><table>
+  <thead><tr><th>{{.T "Teacher"}}</th><th>{{.T "Subject"}}</th><th></th></tr></thead>
+  <tbody>
+  {{range .Data.Assignments}}
+    <tr><td>{{.TeacherName}}</td><td>{{.SubjectName}}</td>
+      <td class="actions"><form method="post" action="/teacher-subjects/remove" data-confirm="Remove {{.SubjectName}} from {{.TeacherName}}?">{{template "csrf" $}}
+        <input type="hidden" name="teacher_id" value="{{.TeacherID}}"><input type="hidden" name="subject_id" value="{{.SubjectID}}">
+        <button class="btn btn-danger btn-small">{{$.T "Remove"}}</button></form></td></tr>
+  {{else}}<tr><td colspan="3" class="muted">{{$.T "Nothing here yet."}}</td></tr>{{end}}
+  </tbody>
+</table></div></div>
+{{end}}

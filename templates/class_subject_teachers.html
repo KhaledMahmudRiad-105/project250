@@ -1,147 +1,29 @@
-
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Class-Subject-Teacher Assignment</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 40px;
-            background: #f4f6f9;
-        }
-
-        h1, h2 {
-            color: #222;
-        }
-
-        .container {
-            background: white;
-            padding: 25px;
-            border-radius: 8px;
-            max-width: 1000px;
-            margin: auto;
-        }
-
-        form {
-            margin-bottom: 25px;
-        }
-
-        select, button {
-            padding: 10px;
-            margin: 5px;
-        }
-
-        button {
-            cursor: pointer;
-            background: #2563eb;
-            color: white;
-            border: none;
-            border-radius: 4px;
-        }
-
-        .remove {
-            background: #dc2626;
-        }
-
-        .message {
-            color: #15803d;
-            margin-bottom: 15px;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 15px;
-            background: white;
-        }
-
-        th, td {
-            padding: 12px;
-            border: 1px solid #ddd;
-            text-align: left;
-        }
-
-        th {
-            background: #e5e7eb;
-        }
-
-        a {
-            margin-right: 15px;
-        }
-    </style>
-</head>
-<body>
-<div class="container">
-
-    <h1>Class-Subject-Teacher Assignment</h1>
-
-    {{if .Message}}
-        <p class="message">{{.Message}}</p>
-    {{end}}
-
-    <h2>Assign Teacher</h2>
-
-    <form method="POST" action="/class-subject-teachers/assign">
-        <label>Class and Subject:</label>
-        <select name="class_subject_id" required>
-            <option value="">Select Class and Subject</option>
-            {{range .ClassSubjects}}
-                <option value="{{.ID}}">
-                    {{.ClassName}} - {{.SubjectName}}
-                </option>
-            {{end}}
-        </select>
-
-        <label>Eligible Teacher:</label>
-        <select name="teacher_id" required>
-            <option value="">Select Teacher</option>
-            {{range .Teachers}}
-                <option value="{{.TeacherID}}">
-                    {{.TeacherName}} - {{.SubjectName}}
-                </option>
-            {{end}}
-        </select>
-
-        <button type="submit">Assign Teacher</button>
-    </form>
-
-    <h2>Current Assignments</h2>
-
-    {{if .Assignments}}
-        <table>
-            <tr>
-                <th>Class</th>
-                <th>Subject</th>
-                <th>Teacher</th>
-                <th>Action</th>
-            </tr>
-
-            {{range .Assignments}}
-            <tr>
-                <td>{{.ClassName}}</td>
-                <td>{{.SubjectName}}</td>
-                <td>{{.TeacherName}}</td>
-                <td>
-                    <form method="POST" action="/class-subject-teachers/remove">
-                        <input type="hidden" name="class_subject_id" value="{{.ClassSubjectID}}">
-                        <input type="hidden" name="teacher_id" value="{{.TeacherID}}">
-                        <button type="submit" class="remove">Remove</button>
-                    </form>
-                </td>
-            </tr>
-            {{end}}
-        </table>
-    {{else}}
-        <p>No teacher assignments found.</p>
-    {{end}}
-
-    <br>
-
-    <a href="/class-subjects">Class-Subject Assignments</a>
-    <a href="/teacher-subjects">Teacher-Subject Assignments</a>
-    <a href="/teachers">Teachers</a>
-
+{{define "content"}}
+<h1>{{.T "Subject teachers"}}</h1>
+<p class="muted">Pick a class subject; only teachers who teach that subject are offered.</p>
+<div class="panel">
+  <form method="post" action="/class-subject-teachers/assign" class="form-row">
+    {{template "csrf" .}}
+    <div class="field"><label>Class subject</label>
+      <select name="class_subject_id" required data-filter-target="teacherSelect"><option value="">Choose…</option>
+        {{range .Data.ClassSubjects}}<option value="{{.ID}}" data-subject="{{.SubjectID}}">{{.ClassName}} — {{.SubjectName}}{{if .Teachers}} ({{.Teachers}}){{end}}</option>{{end}}
+      </select></div>
+    <div class="field"><label>{{.T "Teacher"}}</label>
+      <select name="teacher_id" id="teacherSelect" required><option value="">Choose…</option>
+        {{range .Data.Pairs}}<option value="{{.TeacherID}}" data-subject="{{.SubjectID}}">{{.TeacherName}} ({{.SubjectName}})</option>{{end}}
+      </select></div>
+    <div class="field"><button class="btn">Assign</button></div>
+  </form>
 </div>
-</body>
-</html>
-
+<div class="panel"><div class="table-wrap"><table>
+  <thead><tr><th>{{.T "Class"}}</th><th>{{.T "Subject"}}</th><th>{{.T "Teacher"}}</th><th></th></tr></thead>
+  <tbody>
+  {{range .Data.Assignments}}
+    <tr><td>{{.ClassName}}</td><td>{{.SubjectName}}</td><td>{{.TeacherName}}</td>
+      <td class="actions"><form method="post" action="/class-subject-teachers/remove">{{template "csrf" $}}
+        <input type="hidden" name="class_subject_id" value="{{.ClassSubjectID}}"><input type="hidden" name="teacher_id" value="{{.TeacherID}}">
+        <button class="btn btn-danger btn-small">{{$.T "Remove"}}</button></form></td></tr>
+  {{else}}<tr><td colspan="4" class="muted">No teachers assigned to class subjects yet.</td></tr>{{end}}
+  </tbody>
+</table></div></div>
+{{end}}

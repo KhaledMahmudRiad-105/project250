@@ -1,109 +1,47 @@
+{{define "content"}}
+{{$d := .Data}}
+<div class="page-head">
+  <h1>{{.T "Teachers"}}</h1>
+  <form method="get" action="/teachers" class="form-row" style="flex:1;max-width:640px">
+    <div class="field" style="margin:0"><input name="q" value="{{$d.Query}}" placeholder="{{.T "Search"}}: name or email"></div>
+    <div class="field" style="margin:0"><select name="subject_id" data-autosubmit>
+      <option value="">{{.T "All subjects"}}</option>
+      {{range $d.Subjects}}<option value="{{.ID}}" {{if eq .ID $d.SubjectID}}selected{{end}}>{{.Name}}</option>{{end}}
+    </select></div>
+    <button class="btn">{{.T "Search"}}</button>
+  </form>
+</div>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Project250 | Teachers</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f7fb;
-            color: #1f2937;
-            margin: 0;
-            padding: 30px 20px;
-        }
-        .container {
-            max-width: 900px;
-            margin: auto;
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 4px 20px #00000010;
-        }
-        h1 { color: #2563eb; }
-        input {
-            padding: 10px;
-            margin: 5px;
-            border: 1px solid #d1d5db;
-            border-radius: 6px;
-        }
-        button {
-            padding: 10px 15px;
-            border: none;
-            border-radius: 6px;
-            background: #2563eb;
-            color: white;
-            cursor: pointer;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 25px;
-        }
-        th, td {
-            padding: 12px;
-            border-bottom: 1px solid #e5e7eb;
-            text-align: left;
-        }
-        th { background: #f3f4f6; }
-        a { color: #2563eb; text-decoration: none; }
-        .message { color: #15803d; }
-        .delete { background: #dc2626; }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <a href="/">← Dashboard</a>
+<div class="panel">
+  <h2>Add teacher</h2>
+  <form method="post" action="/teachers" class="form-row">
+    {{template "csrf" .}}
+    <div class="field {{if .Errors.name}}has-error{{end}}"><label for="name">{{.T "Name"}}</label>
+      <input id="name" name="name" value="{{.Value "name"}}" maxlength="100" required>{{template "err" .Errors.name}}</div>
+    <div class="field {{if .Errors.email}}has-error{{end}}"><label for="email">{{.T "Email"}}</label>
+      <input id="email" type="email" name="email" value="{{.Value "email"}}">{{template "err" .Errors.email}}</div>
+    <div class="field"><button class="btn">{{.T "Add"}}</button></div>
+  </form>
+</div>
 
-        <h1>Teacher Management</h1>
-
-        {{if .Message}}
-        <p class="message">{{.Message}}</p>
-        {{end}}
-
-        <h2>Add New Teacher</h2>
-
-        <form method="POST" action="/teachers">
-            <input type="text" name="name" placeholder="Teacher name" maxlength="100" required>
-            <input type="email" name="email" placeholder="Email (optional)" maxlength="254">
-            <button type="submit">Add Teacher</button>
-        </form>
-
-        <h2>Teacher List</h2>
-
-        <table>
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Name</th>
-                    <th>Email</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                {{range .Teachers}}
-                <tr>
-                    <td>{{.ID}}</td>
-                    <td>{{.Name}}</td>
-                    <td>{{if .Email}}{{.Email}}{{else}}—{{end}}</td>
-                    <td>
-                        <a href="/teachers/edit?id={{.ID}}">Edit</a>
-
-                        <form method="POST" action="/teachers/delete" style="display:inline"
-                              onsubmit="return confirm('Delete this teacher?')">
-                            <input type="hidden" name="id" value="{{.ID}}">
-                            <button class="delete" type="submit">Delete</button>
-                        </form>
-                    </td>
-                </tr>
-                {{else}}
-                <tr>
-                    <td colspan="4">No teachers added yet.</td>
-                </tr>
-                {{end}}
-            </tbody>
-        </table>
-    </div>
-</body>
-</html>
+<div class="panel">
+  <div class="table-wrap"><table>
+    <thead><tr><th>{{.T "Name"}}</th><th>{{.T "Email"}}</th><th>{{.T "Subjects"}}</th><th></th></tr></thead>
+    <tbody>
+    {{range $d.Teachers}}
+      <tr>
+        <td>{{.Name}}</td>
+        <td>{{.Email}}</td>
+        <td class="small">{{.Subjects}}</td>
+        <td class="actions">
+          <a class="btn btn-ghost btn-small" href="/teachers/edit?id={{.ID}}">{{$.T "Edit"}}</a>
+          <form method="post" action="/teachers/delete" data-confirm="Delete {{.Name}}?">{{template "csrf" $}}
+            <input type="hidden" name="id" value="{{.ID}}"><button class="btn btn-danger btn-small">{{$.T "Delete"}}</button></form>
+        </td>
+      </tr>
+    {{else}}<tr><td colspan="4" class="muted">No teachers match your search.</td></tr>{{end}}
+    </tbody>
+  </table></div>
+  {{template "pager" $d.Pager}}
+</div>
+{{end}}

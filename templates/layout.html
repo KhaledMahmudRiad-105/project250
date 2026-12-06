@@ -1,0 +1,66 @@
+{{define "layout"}}<!doctype html>
+<html lang="{{.Lang}}" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.T .Title}} | {{.T "School Management System"}}</title>
+  <link rel="icon" href="/static/img/logo.svg">
+  <link rel="stylesheet" href="/static/css/app.css">
+  <script>try { document.documentElement.setAttribute("data-theme", localStorage.getItem("theme") || "dark"); } catch (e) {}</script>
+</head>
+<body class="{{block "bodyclass" .}}{{end}}">
+{{if .Nav}}
+  <header class="topbar">
+    <a class="brand" href="/"><img src="/static/img/logo.svg" alt="">{{.T "School Management System"}}</a>
+    <nav class="tabs">
+      {{range .Nav}}<a href="{{.URL}}" class="{{if .Active}}active{{end}}">{{$.T .Title}}</a>{{end}}
+    </nav>
+    <div class="tools">
+      {{template "langtoggle" .}}
+      <button type="button" class="icon-btn" data-theme-toggle aria-label="Theme">☀</button>
+      {{with .User}}
+        <a class="link" href="/messages" title="{{$.T "Messages"}}">✉{{if $.Unread}}<span class="badge-count">{{$.Unread}}</span>{{end}}</a>
+        <div class="user-chip"><span>{{.DisplayName}}</span><small>{{$.T (roleTitle .Role)}}</small></div>
+        <a class="link" href="/password">{{$.T "Password"}}</a>
+        <form method="post" action="/logout" class="inline">{{template "csrf" $}}<button class="btn btn-ghost btn-small" style="color:#fff">{{$.T "Logout"}}</button></form>
+      {{end}}
+    </div>
+  </header>
+  {{if .SubNav}}
+  <nav class="subnav no-print">
+    {{range .SubNav}}<a href="{{.URL}}" class="{{if .Active}}active{{end}}">{{$.T .Title}}</a>{{end}}
+  </nav>
+  {{end}}
+{{else}}
+  <header class="auth-top">
+    <a class="brand" href="/login"><img src="/static/img/logo.svg" alt="" style="width:34px;height:34px;border-radius:8px">{{.T "School Management System"}}</a>
+    <div class="tools">
+      {{template "langtoggle" .}}
+      <button type="button" class="icon-btn" data-theme-toggle aria-label="Theme" style="color:var(--text);border-color:var(--border)">☀</button>
+    </div>
+  </header>
+{{end}}
+
+<main class="{{block "mainclass" .}}container{{end}}">
+  {{with .Flash}}<div class="flash flash-{{$.FlashKind}}" role="status">{{.}}</div>{{end}}
+  {{template "content" .}}
+</main>
+
+{{if .Nav}}<footer class="footer">{{.T "School Management System"}} · Project 250</footer>{{end}}
+<script src="/static/js/app.js"></script>
+</body>
+</html>{{end}}
+
+{{define "langtoggle"}}<span class="lang"><a href="/lang?l=en" class="{{if eq .Lang "en"}}on{{end}}">EN</a><a href="/lang?l=bn" class="{{if eq .Lang "bn"}}on{{end}}">বাং</a></span>{{end}}
+
+{{define "csrf"}}<input type="hidden" name="csrf_token" value="{{.CSRF}}">{{end}}
+
+{{define "err"}}{{if .}}<div class="field-error">{{.}}</div>{{end}}{{end}}
+
+{{define "pager"}}
+<div class="pager">
+  <span class="muted small">{{.Total}} total · page {{.Number}} / {{.Pages}}</span>
+  {{if .PrevURL}}<a class="btn btn-ghost btn-small" href="{{.PrevURL}}">← Previous</a>{{end}}
+  {{if .NextURL}}<a class="btn btn-ghost btn-small" href="{{.NextURL}}">Next →</a>{{end}}
+</div>
+{{end}}

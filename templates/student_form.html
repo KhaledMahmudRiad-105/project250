@@ -1,0 +1,20 @@
+{{define "content"}}
+<h1>{{.T "Edit student"}}</h1>
+<div class="panel" style="max-width:640px">
+  <form method="post" action="/students/edit">
+    {{template "csrf" .}}
+    <input type="hidden" name="id" value="{{.Value "id"}}">
+    <div class="field {{if .Errors.name}}has-error{{end}}"><label for="name">{{.T "Name"}}</label>
+      <input id="name" name="name" value="{{.Value "name"}}" maxlength="100" required>{{template "err" .Errors.name}}</div>
+    <div class="form-row">
+      <div class="field {{if .Errors.class_id}}has-error{{end}}"><label for="class">{{.T "Class"}}</label>
+        <select id="class" name="class_id" required>
+          {{range .Data.Classes}}<option value="{{.ID}}" {{if eq (str .ID) ($.Value "class_id")}}selected{{end}}>{{.Name}}</option>{{end}}
+        </select>{{template "err" .Errors.class_id}}</div>
+      <div class="field {{if .Errors.roll_number}}has-error{{end}}"><label for="roll">{{.T "Roll number"}}</label>
+        <input id="roll" name="roll_number" value="{{.Value "roll_number"}}" maxlength="20" required>{{template "err" .Errors.roll_number}}</div>
+    </div>
+    <button class="btn">{{.T "Save"}}</button> <a class="btn btn-ghost" href="/students">{{.T "Cancel"}}</a>
+  </form>
+</div>
+{{end}}
