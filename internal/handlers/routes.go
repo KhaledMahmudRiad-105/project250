@@ -58,6 +58,7 @@ func (a *App) Routes() http.Handler {
 	family := []string{"student", "parent"}
 	handle("GET /me", family, a.MyProfile)
 	handle("GET /me/attendance", family, a.MyAttendance)
+	handle("GET /me/results", family, a.MyResults)
 
 	// Teachers: their own classes and subjects
 	handle("GET /my/classes", []string{"teacher"}, a.MyClasses)
@@ -107,6 +108,24 @@ func (a *App) Routes() http.Handler {
 	handle("GET /class-subject-teachers", adminOnly, a.ClassSubjectTeachersList)
 	handle("POST /class-subject-teachers/assign", adminOnly, a.ClassSubjectTeacherAssign)
 	handle("POST /class-subject-teachers/remove", adminOnly, a.ClassSubjectTeacherRemove)
+
+	// Exams, marks and results
+	handle("GET /exams", adminOnly, a.ExamsPage)
+	handle("POST /exams", adminOnly, a.ExamCreate)
+	handle("GET /exams/view", adminOnly, a.ExamView)
+	handle("POST /exams/papers", adminOnly, a.PaperAdd)
+	handle("POST /exams/papers/delete", adminOnly, a.PaperDelete)
+	handle("POST /exams/publish", adminOnly, a.ExamPublish)
+	handle("POST /exams/delete", adminOnly, a.ExamDelete)
+	handle("GET /marks", staff, a.MarksPage)
+	handle("POST /marks", staff, a.MarksSave)
+	handle("GET /grading", adminOnly, a.GradingPage)
+	handle("POST /grading", adminOnly, a.GradeAdd)
+	handle("POST /grading/delete", adminOnly, a.GradeDelete)
+	handle("GET /remarks", staff, a.RemarksPage)
+	handle("POST /remarks", staff, a.RemarksSave)
+	handle("GET /results", staff, a.ResultsPage)
+	handle("GET /results/card", everyone, a.ReportCard)
 
 	// Accounts (admin)
 	handle("GET /accounts", adminOnly, a.AccountsList)

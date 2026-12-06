@@ -158,3 +158,56 @@ func TestStudentSearchAndPagination(t *testing.T) {
 		t.Fatalf("search by roll failed: %+v", list)
 	}
 }
+
+func TestGradesGPAAndRank(t *testing.T) {
+	s := newStore(t)
+	classID, maths, bangla, _, _ := seed(t, s)
+	s.AssignClassSubject(classID, maths)
+	s.AssignClassSubject(classID, bangla)
+	examID, _ := s.CreateExam("Final", "2026-12-01")
+	if n, err := s.AddPapers(examID, classID, []int64{maths, bangla}, 100, 33); err != nil || n != 2 {
+		t.Fatalf("papers: n=%d err=%v", n, err)
+	}
+	a, _ := s.CreateStudent(store.Student{Name: "A", RollNumber: "1", ClassID: classID})
+	b, _ := s.CreateStudent(store.Student{Name: "B", RollNumber: "2", ClassID: classID})
+	c, _ := s.CreateStudent(store.Student{Name: "C", RollNumber: "3", ClassID: classID})
+	papers, _ := s.ListPapers(examID)
+	score := func(v float64) *float64 { return &v }
+	for _, p := range papers {
+		s.SaveMarks(p, map[int64]*float64{a: score(85), b: score(72), c: score(20)})
+	}
+
+	results, err := s.ClassResults(examID, classID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	byName := map[string]store.StudentResult{}
+	for _, r := range results {
+		byName[r.Name] = r
+	}
+	if r := byName["A"]; r.Grade != "A+" || r.GPA != 5 || r.Rank != 1 {
+		t.Errorf("A: got grade %s gpa %.2f rank %d", r.Grade, r.GPA, r.Rank)
+	}
+	if r := byName["B"]; r.Grade != "A" || r.GPA != 4 || r.Rank != 2 {
+		t.Errorf("B: got grade %s gpa %.2f rank %d", r.Grade, r.GPA, r.Rank)
+	}
+	if r := byName["C"]; r.Passed || r.Grade != "F" || r.GPA != 0 || r.Rank != 3 {
+		t.Errorf("C should fail: %+v", r)
+	}
+
+	// Publishing locks the marks.
+	s.SetPublished(examID, true)
+	if err := s.SaveMarks(papers[0], map[int64]*float64{a: score(10)}); !errors.Is(err, store.ErrPublished) {
+		t.Fatalf("want ErrPublished, got %v", err)
+	}
+}
+
+func TestGradeFor(t *testing.T) {
+	grades := []store.Grade{{MinPercent: 80, Grade: "A+", GPA: 5}, {MinPercent: 33, Grade: "D", GPA: 1}, {MinPercent: 0, Grade: "F"}}
+	cases := map[float64]string{100: "A+", 80: "A+", 79.9: "D", 33: "D", 32.5: "F", 0: "F"}
+	for pct, want := range cases {
+		if got, _ := store.GradeFor(pct, grades); got != want {
+			t.Errorf("GradeFor(%v) = %s, want %s", pct, got, want)
+		}
+	}
+}
