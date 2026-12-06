@@ -156,6 +156,15 @@ func (a *App) Routes() http.Handler {
 	handle("GET /fees/receipt", everyone, a.FeeReceipt)
 	handle("GET /dues", adminOnly, a.DuesReport)
 
+	// Admin tools
+	handle("GET /id-cards", adminOnly, a.IDCards)
+	handle("GET /import", adminOnly, a.ImportPage)
+	handle("POST /import/preview", adminOnly, a.ImportPreview)
+	handle("POST /import", adminOnly, a.ImportConfirm)
+	handle("GET /audit", adminOnly, a.AuditLog)
+	handle("GET /backup", adminOnly, a.BackupPage)
+	handle("POST /backup", adminOnly, a.BackupDownload)
+
 	// Accounts (admin)
 	handle("GET /accounts", adminOnly, a.AccountsList)
 	handle("POST /accounts", adminOnly, a.AccountCreate)

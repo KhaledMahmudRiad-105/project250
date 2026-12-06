@@ -226,3 +226,23 @@ func shortDay(date string) string {
 	}
 	return d + " " + monthNames[m-1]
 }
+
+// ImportStudents inserts many students in one transaction (all or nothing).
+func (s *Store) ImportStudents(list []Student) error {
+	tx, err := s.DB.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	for _, st := range list {
+		_, err := tx.Exec(`
+			INSERT INTO students (name, roll_number, class_id, date_of_birth, gender, guardian_name, guardian_phone)
+			VALUES (?, ?, ?, ?, ?, ?, ?)`,
+			st.Name, st.RollNumber, st.ClassID, nullStr(st.DateOfBirth), nullStr(st.Gender),
+			nullStr(st.GuardianName), nullStr(st.GuardianPhone))
+		if err != nil {
+			return err
+		}
+	}
+	return tx.Commit()
+}

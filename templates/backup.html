@@ -1,0 +1,9 @@
+{{define "content"}}
+<h1>{{.T "Backup"}}</h1>
+<div class="panel" style="max-width:640px">
+  <p>Download a complete copy of the database (students, marks, fees, accounts…). The copy is made safely while the
+     app keeps running. Store it somewhere private: it contains personal data and password hashes.</p>
+  <form method="post" action="/backup">{{template "csrf" .}}<button class="btn">Download backup</button></form>
+  <p class="muted small" style="margin-top:1rem">To restore: stop the server, replace <code>school.db</code> with the downloaded file (and delete <code>school.db-wal</code> / <code>school.db-shm</code> if present), then start the server.</p>
+</div>
+{{end}}
