@@ -64,3 +64,10 @@
   {{if .NextURL}}<a class="btn btn-ghost btn-small" href="{{.NextURL}}">Next →</a>{{end}}
 </div>
 {{end}}
+
+{{define "childpicker"}}{{/* parents with several children choose which one to view */}}
+{{if .Data.Children}}<form method="get" class="form-row no-print" style="max-width:420px;margin-bottom:1rem">
+  <div class="field" style="margin:0"><label>Child</label><select name="student" data-autosubmit>
+  {{range .Data.Children}}<option value="{{.ID}}" {{if eq .ID $.Data.Student.ID}}selected{{end}}>{{.Name}} ({{.ClassLabel}})</option>{{end}}
+  </select></div></form>{{end}}
+{{end}}

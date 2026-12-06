@@ -40,6 +40,22 @@ func (a *App) Routes() http.Handler {
 	handle("GET /students/edit", adminOnly, a.StudentEditForm)
 	handle("POST /students/edit", adminOnly, a.StudentUpdate)
 	handle("POST /students/delete", adminOnly, a.StudentDelete)
+	handle("GET /students/view", adminOnly, a.StudentView)
+	handle("POST /students/photo", adminOnly, a.StudentPhotoUpload)
+	handle("GET /uploads/students/{file}", everyone, a.Photo)
+
+	handle("GET /parents", adminOnly, a.ParentsList)
+	handle("POST /parents", adminOnly, a.ParentCreate)
+	handle("GET /parents/edit", adminOnly, a.ParentEditForm)
+	handle("POST /parents/edit", adminOnly, a.ParentUpdate)
+	handle("POST /parents/delete", adminOnly, a.ParentDelete)
+	handle("POST /parents/link", adminOnly, a.ParentLinkChild)
+	handle("POST /parents/unlink", adminOnly, a.ParentUnlinkChild)
+	handle("GET /directory", adminOnly, a.Directory)
+	handle("GET /birthdays", adminOnly, a.Birthdays)
+
+	// Students and parents: their own pages
+	handle("GET /me", []string{"student", "parent"}, a.MyProfile)
 
 	handle("GET /teachers", adminOnly, a.TeachersList)
 	handle("POST /teachers", adminOnly, a.TeacherCreate)
@@ -48,6 +64,17 @@ func (a *App) Routes() http.Handler {
 	handle("POST /teachers/delete", adminOnly, a.TeacherDelete)
 
 	// Academic structure (admin)
+	handle("GET /classes", adminOnly, a.ClassesPage)
+	handle("POST /classes", adminOnly, a.ClassCreate)
+	handle("POST /classes/rename", adminOnly, a.ClassRename)
+	handle("POST /classes/delete", adminOnly, a.ClassDelete)
+	handle("POST /classes/teacher", adminOnly, a.ClassTeacherSet)
+	handle("POST /classes/teacher/remove", adminOnly, a.ClassTeacherRemove)
+	handle("POST /sections", adminOnly, a.SectionCreate)
+	handle("POST /sections/delete", adminOnly, a.SectionDelete)
+	handle("POST /school-roles", adminOnly, a.SchoolRoleSet)
+	handle("POST /school-roles/remove", adminOnly, a.SchoolRoleRemove)
+
 	handle("GET /subjects", adminOnly, a.SubjectsList)
 	handle("POST /subjects", adminOnly, a.SubjectCreate)
 	handle("GET /subjects/edit", adminOnly, a.SubjectEditForm)

@@ -1,0 +1,12 @@
+{{define "content"}}
+<h1>🎂 {{.T "Birthdays"}}</h1>
+<p class="muted">Birthdays in the next 30 days. Add dates of birth on each student's profile.</p>
+<div class="panel"><div class="table-wrap"><table>
+  <thead><tr><th>{{.T "Name"}}</th><th>{{.T "Class"}}</th><th>Birthday</th><th>In</th></tr></thead>
+  <tbody>
+  {{range .Data}}<tr><td><a href="/students/view?id={{.StudentID}}">{{.Name}}</a></td><td>{{.ClassName}}</td><td>{{.Day}}</td>
+    <td>{{if eq .InDays 0}}<span class="badge badge-accent">today</span>{{else}}{{.InDays}} days{{end}}</td></tr>
+  {{else}}<tr><td colspan="4" class="muted">No birthdays in the next 30 days.</td></tr>{{end}}
+  </tbody>
+</table></div></div>
+{{end}}
