@@ -176,6 +176,7 @@ func (a *App) fillView(w http.ResponseWriter, r *http.Request, v *View) {
 	}
 	if v.User != nil {
 		v.Nav, v.SubNav = navFor(v.User.Role, r.URL.Path)
+		v.Unread, _ = a.Store.UnreadCount(v.User.ID)
 	}
 }
 

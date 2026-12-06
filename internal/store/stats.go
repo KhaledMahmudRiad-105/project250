@@ -15,13 +15,15 @@ func (s *Store) DashboardStats(today string) (Stats, error) {
 	var st Stats
 	err := s.DB.QueryRow(`
 		SELECT
+			(SELECT COUNT(*) FROM events WHERE event_date BETWEEN ? AND date(?, '+30 days')) +
+			(SELECT COUNT(*) FROM exams WHERE exam_date BETWEEN ? AND date(?, '+30 days')),
 			(SELECT COUNT(*) FROM students),
 			(SELECT COUNT(*) FROM teachers),
 			(SELECT COUNT(*) FROM classes),
 			(SELECT COUNT(*) FROM attendance WHERE attendance_date = ?),
 			COALESCE((SELECT 100.0 * SUM(status IN ('present', 'late')) / COUNT(*)
 			          FROM attendance WHERE attendance_date = ?), 0)`,
-		today, today).
-		Scan(&st.Students, &st.Teachers, &st.Classes, &st.AttendanceMarked, &st.AttendancePercent)
+		today, today, today, today, today, today).
+		Scan(&st.UpcomingEvents, &st.Students, &st.Teachers, &st.Classes, &st.AttendanceMarked, &st.AttendancePercent)
 	return st, err
 }
