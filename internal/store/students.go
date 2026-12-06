@@ -97,7 +97,30 @@ func (s *Store) DeleteStudent(id int64) error {
 	if used {
 		return ErrInUse
 	}
-	return checkAffected(s.DB.Exec("DELETE FROM students WHERE id = ?", id))
+	return s.deleteWithAccount("student_id", "DELETE FROM students WHERE id = ?", id)
+}
+
+// deleteWithAccount deletes a person and their login account in one transaction.
+// column is "student_id", "teacher_id" or "parent_id" (fixed strings, never user input).
+func (s *Store) deleteWithAccount(column, deleteQuery string, id int64, extra ...string) error {
+	tx, err := s.DB.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+
+	for _, q := range extra {
+		if _, err := tx.Exec(q, id); err != nil {
+			return err
+		}
+	}
+	if _, err := tx.Exec("DELETE FROM users WHERE "+column+" = ?", id); err != nil {
+		return err
+	}
+	if err := checkAffected(tx.Exec(deleteQuery, id)); err != nil {
+		return err
+	}
+	return tx.Commit()
 }
 
 // RollTaken reports whether another student in the class already has the roll number.

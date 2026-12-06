@@ -92,7 +92,7 @@ func (s *Store) DeleteTeacher(id int64) error {
 	if used {
 		return ErrInUse
 	}
-	return checkAffected(s.DB.Exec("DELETE FROM teachers WHERE id = ?", id))
+	return s.deleteWithAccount("teacher_id", "DELETE FROM teachers WHERE id = ?", id)
 }
 
 func (s *Store) EmailTaken(email string, exceptID int64) (bool, error) {
