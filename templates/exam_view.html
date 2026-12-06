@@ -1,0 +1,32 @@
+{{define "content"}}
+{{$d := .Data}}{{$e := $d.Exam}}
+<div class="page-head">
+  <div><h1>{{$e.Name}}</h1><p class="muted">{{$e.Date}} · {{if $e.Published}}<span class="badge badge-ok">published</span>{{else}}<span class="badge">draft — students cannot see results</span>{{end}}</p></div>
+  <form method="post" action="/exams/publish">{{template "csrf" .}}<input type="hidden" name="id" value="{{$e.ID}}">
+    {{if $e.Published}}<input type="hidden" name="published" value="0"><button class="btn btn-ghost">Unpublish</button>
+    {{else}}<input type="hidden" name="published" value="1"><button class="btn">{{.T "Publish results"}}</button>{{end}}</form>
+</div>
+<div class="panel">
+  <h2>Add papers</h2>
+  <form method="post" action="/exams/papers" class="form-row">{{template "csrf" .}}
+    <input type="hidden" name="exam_id" value="{{$e.ID}}">
+    <div class="field"><label>{{.T "Class"}}</label><select name="class_id" required data-filter-target="paperSubject"><option value="">Choose…</option>
+      {{range $d.Classes}}<option value="{{.ID}}" data-group="{{.ID}}">{{.Name}}</option>{{end}}</select></div>
+    <div class="field"><label>{{.T "Subject"}}</label><select name="subject_id" id="paperSubject">
+      <option value="">All subjects of the class</option>
+      {{range $d.ClassSubjects}}<option value="{{.SubjectID}}" data-group="{{.ClassID}}">{{.SubjectName}}</option>{{end}}</select></div>
+    <div class="field"><label>Full marks</label><input name="full_marks" value="100" inputmode="decimal" required></div>
+    <div class="field"><label>Pass marks</label><input name="pass_marks" value="33" inputmode="decimal" required></div>
+    <div class="field"><button class="btn">{{.T "Add"}}</button></div>
+  </form>
+</div>
+<div class="panel"><div class="table-wrap"><table>
+  <thead><tr><th>{{.T "Class"}}</th><th>{{.T "Subject"}}</th><th>Full</th><th>Pass</th><th>Marks entered</th><th></th></tr></thead><tbody>
+  {{range $d.Papers}}
+  <tr><td>{{.ClassName}}</td><td>{{.SubjectName}}</td><td>{{num .FullMarks}}</td><td>{{num .PassMarks}}</td>
+    <td>{{.Entered}} / {{.Students}}</td>
+    <td class="actions"><a class="btn btn-ghost btn-small" href="/marks?paper_id={{.ID}}">{{$.T "Enter marks"}}</a>
+      {{if not .Entered}}<form method="post" action="/exams/papers/delete">{{template "csrf" $}}<input type="hidden" name="id" value="{{.ID}}"><button class="btn btn-danger btn-small">{{$.T "Remove"}}</button></form>{{end}}</td></tr>
+  {{else}}<tr><td colspan="6" class="muted">No papers yet. Choose a class above (and optionally one subject).</td></tr>{{end}}
+  </tbody></table></div></div>
+{{end}}
