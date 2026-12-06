@@ -1,0 +1,21 @@
+{{define "content"}}
+<h1>{{.T "Grading system"}}</h1>
+<p class="muted">A subject percentage at or above the minimum earns the grade. Overall GPA is the average of the subject GPAs; failing any subject gives GPA 0.00 (F).</p>
+{{if not .Data.HasZero}}<div class="flash flash-warn">There is no band starting at 0%. Very low marks will be shown as F.</div>{{end}}
+<div class="grid-2">
+<div class="panel"><div class="table-wrap"><table>
+  <thead><tr><th>From %</th><th>Grade</th><th>GPA</th><th></th></tr></thead><tbody>
+  {{range .Data.Grades}}<tr><td>{{num .MinPercent}}</td><td><b>{{.Grade}}</b></td><td>{{printf "%.2f" .GPA}}</td>
+    <td class="actions"><form method="post" action="/grading/delete" data-confirm="Remove grade {{.Grade}}?">{{template "csrf" $}}<input type="hidden" name="id" value="{{.ID}}"><button class="btn btn-danger btn-small">{{$.T "Remove"}}</button></form></td></tr>{{end}}
+  </tbody></table></div></div>
+<div class="panel">
+  <h2>Add a grade band</h2>
+  <form method="post" action="/grading">{{template "csrf" .}}
+    <div class="field {{if .Errors.min_percent}}has-error{{end}}"><label>Minimum %</label><input name="min_percent" value="{{.Value "min_percent"}}" inputmode="decimal" required>{{template "err" .Errors.min_percent}}</div>
+    <div class="field {{if .Errors.grade}}has-error{{end}}"><label>Grade</label><input name="grade" value="{{.Value "grade"}}" maxlength="5" required>{{template "err" .Errors.grade}}</div>
+    <div class="field {{if .Errors.gpa}}has-error{{end}}"><label>GPA</label><input name="gpa" value="{{.Value "gpa"}}" inputmode="decimal" required>{{template "err" .Errors.gpa}}</div>
+    <button class="btn">{{.T "Add"}}</button>
+  </form>
+</div>
+</div>
+{{end}}
