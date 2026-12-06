@@ -1,0 +1,28 @@
+{{define "content"}}
+{{$d := .Data}}
+<h1>{{.T "Enter marks"}}</h1>
+<div class="panel">
+  <form method="get" class="form-row">
+    <div class="field"><label>Paper</label><select name="paper_id" data-autosubmit required><option value="">Choose exam, class and subject…</option>
+      {{range $d.Papers}}<option value="{{.ID}}" {{if eq .ID $d.PaperID}}selected{{end}}>{{.ExamName}} — {{.ClassName}} — {{.SubjectName}} ({{.Entered}}/{{.Students}}){{if .Published}} 🔒{{end}}</option>{{end}}</select></div>
+  </form>
+  {{if not $d.Papers}}<p class="muted">No papers available. {{if eq .User.Role "teacher"}}You can only enter marks for subjects you teach in a class.{{else}}Create an exam and add papers first.{{end}}</p>{{end}}
+</div>
+{{with $d.Paper}}
+<form method="post" action="/marks" class="panel">
+  {{template "csrf" $}}
+  <input type="hidden" name="paper_id" value="{{.ID}}">
+  <p><b>{{.ExamName}}</b> · {{.ClassName}} · {{.SubjectName}} · full marks <b>{{num .FullMarks}}</b>, pass <b>{{num .PassMarks}}</b></p>
+  {{if .Published}}<div class="flash flash-warn">Results are published, so these marks are locked.</div>{{end}}
+  {{if $.Errors}}<div class="flash flash-error">Some marks are not valid. Fix the highlighted boxes; nothing was saved.</div>{{end}}
+  <div class="table-wrap"><table>
+    <thead><tr><th>{{$.T "Roll"}}</th><th>{{$.T "Name"}}</th><th style="width:180px">Marks (0–{{num .FullMarks}})</th></tr></thead><tbody>
+    {{range $d.Rows}}{{$f := printf "score_%d" .ID}}
+    <tr><td>{{.RollNumber}}</td><td>{{.Name}}</td>
+      <td class="{{if index $.Errors $f}}has-error{{end}}"><input name="{{$f}}" value="{{$.Value $f}}" inputmode="decimal" {{if $d.Paper.Published}}disabled{{end}}>{{template "err" (index $.Errors $f)}}</td></tr>
+    {{end}}
+  </tbody></table></div>
+  {{if not .Published}}<p><button class="btn">{{$.T "Save"}}</button> <span class="muted small">Leave a box empty to remove that mark.</span></p>{{end}}
+</form>
+{{end}}
+{{end}}

@@ -10,7 +10,7 @@
 </div>
 <h2>Subjects I teach</h2>
 <div class="panel"><ul class="list-plain">
-{{range .Data.Subjects}}<li>{{.ClassName}} — {{.SubjectName}} <a class="small" href="/marks?class_subject_id={{.ID}}">{{$.T "Enter marks"}}</a></li>
+{{range .Data.Subjects}}<li>{{.ClassName}} — {{.SubjectName}} <a class="small" href="/marks">{{$.T "Enter marks"}}</a></li>
 {{else}}<li class="muted">{{$.T "Nothing here yet."}}</li>{{end}}
 </ul></div>
 {{end}}
