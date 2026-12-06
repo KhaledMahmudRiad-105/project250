@@ -40,14 +40,12 @@ var adminSections = []Section{
 		{"Parents", "Parent accounts and linked children", "/parents", false},
 		{"Directory", "Students, classes and parent contacts", "/directory", false},
 		{"ID cards", "Print student ID cards", "/id-cards", false},
-		{"Birthdays", "Who has a birthday soon", "/birthdays", false},
 		{"Import students", "Upload a CSV file of students", "/import", true},
 	}},
 	{"academics", "Academics", []Card{
 		{"Classes and subjects", "Classes, sections, class teachers and leaders", "/classes", false},
 		{"Timetable", "Weekly periods for each class", "/timetable", false},
 		{"Homework", "See and post homework", "/homework", false},
-		{"Calendar", "Holidays, exams and events", "/calendar", false},
 		{"Subjects", "The list of subjects", "/subjects", true},
 		{"Teacher subjects", "Which subjects each teacher can teach", "/teacher-subjects", true},
 		{"Subject heads", "Head teacher of each subject", "/subject-heads", true},
@@ -69,14 +67,9 @@ var adminSections = []Section{
 		{"Fees", "Fee types, billing and payments", "/fees", false},
 		{"Dues report", "Who still owes what", "/dues", false},
 	}},
-	{"communication", "Communication", []Card{
-		{"Notices", "Post announcements", "/notices", false},
-		{"Messages", "Write to teachers, students and parents", "/messages", false},
-	}},
 	{"settings", "Settings", []Card{
 		{"Accounts", "Create, reset and deactivate logins", "/accounts", false},
 		{"Change password", "Update your own password", "/password", false},
-		{"Language and theme", "English or Bangla, dark or light", "/settings", false},
 		{"Audit log", "Who changed what and when", "/audit", false},
 		{"Backup", "Download a copy of the database", "/backup", false},
 	}},
@@ -98,13 +91,9 @@ var teacherSections = []Section{
 	}},
 	{"life", "School life", []Card{
 		{"Homework", "Post homework for your classes", "/homework", false},
-		{"Notices", "Read and post notices", "/notices", false},
-		{"Calendar", "Holidays, exams and events", "/calendar", false},
-		{"Messages", "Write to students and parents", "/messages", false},
 	}},
 	{"settings", "Settings", []Card{
 		{"Change password", "Update your own password", "/password", false},
-		{"Language and theme", "English or Bangla, dark or light", "/settings", false},
 	}},
 }
 
@@ -118,13 +107,9 @@ var studentSections = []Section{
 	{"life", "School life", []Card{
 		{"Timetable", "Your class timetable", "/timetable", false},
 		{"Homework", "Homework for your class", "/homework", false},
-		{"Notices", "School announcements", "/notices", false},
-		{"Calendar", "Holidays, exams and events", "/calendar", false},
-		{"Messages", "Write to your teachers", "/messages", false},
 	}},
 	{"settings", "Settings", []Card{
 		{"Change password", "Update your own password", "/password", false},
-		{"Language and theme", "English or Bangla, dark or light", "/settings", false},
 	}},
 }
 

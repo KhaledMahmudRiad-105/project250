@@ -177,13 +177,3 @@ func (a *App) Directory(w http.ResponseWriter, r *http.Request) {
 			"Pager": newPager(r, page.Number, page.Pages(), page.Total)},
 	})
 }
-
-// Birthdays lists birthdays in the next 30 days.
-func (a *App) Birthdays(w http.ResponseWriter, r *http.Request) {
-	list, err := a.Store.UpcomingBirthdays(today(), 30, 0)
-	if err != nil {
-		a.serverError(w, r, err)
-		return
-	}
-	a.render(w, r, http.StatusOK, "birthdays", View{Title: "Birthdays", Data: list})
-}

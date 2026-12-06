@@ -22,7 +22,6 @@ func (a *App) Routes() http.Handler {
 	// Public
 	mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 	mux.HandleFunc("GET /health", a.Health)
-	mux.HandleFunc("GET /lang", a.SetLanguage)
 	mux.HandleFunc("GET /login", a.LoginChoose)
 	mux.HandleFunc("GET /login/{role}", a.LoginForm)
 	mux.HandleFunc("POST /login/{role}", a.Login)
@@ -32,7 +31,6 @@ func (a *App) Routes() http.Handler {
 	handle("POST /logout", everyone, a.Logout)
 	handle("GET /password", everyone, a.PasswordForm)
 	handle("POST /password", everyone, a.PasswordChange)
-	handle("GET /settings", everyone, a.Settings)
 
 	// People (admin)
 	handle("GET /students", adminOnly, a.StudentsList)
@@ -52,7 +50,6 @@ func (a *App) Routes() http.Handler {
 	handle("POST /parents/link", adminOnly, a.ParentLinkChild)
 	handle("POST /parents/unlink", adminOnly, a.ParentUnlinkChild)
 	handle("GET /directory", adminOnly, a.Directory)
-	handle("GET /birthdays", adminOnly, a.Birthdays)
 
 	// Students and parents: their own pages
 	family := []string{"student", "parent"}
@@ -135,16 +132,6 @@ func (a *App) Routes() http.Handler {
 	handle("GET /homework", everyone, a.HomeworkPage)
 	handle("POST /homework", staff, a.HomeworkCreate)
 	handle("POST /homework/delete", staff, a.HomeworkDelete)
-	handle("GET /notices", everyone, a.NoticesPage)
-	handle("POST /notices", staff, a.NoticeCreate)
-	handle("POST /notices/delete", staff, a.NoticeDelete)
-	handle("GET /calendar", everyone, a.CalendarPage)
-	handle("POST /calendar", adminOnly, a.EventCreate)
-	handle("POST /calendar/delete", adminOnly, a.EventDelete)
-	handle("GET /messages", everyone, a.MessagesPage)
-	handle("GET /messages/view", everyone, a.MessageView)
-	handle("GET /messages/new", everyone, a.MessageNew)
-	handle("POST /messages", everyone, a.MessageSend)
 
 	// Fees
 	handle("GET /fees", adminOnly, a.FeesPage)

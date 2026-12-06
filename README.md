@@ -5,8 +5,9 @@ A school management web app written in **Go** (standard library + `modernc.org/s
 vanilla JavaScript.
 
 It has three separate sign-in portals (admin, teacher, student — plus parents), role-based
-dashboards, attendance, exams and report cards, timetable, homework, notices, calendar,
-messages, fees, ID cards, CSV import, an audit log and database backups.
+dashboards, attendance, exams and report cards, timetable, homework, fees, ID cards,
+CSV import, an audit log and database backups. The interface is a light sky-blue design
+with all pages in a collapsible sidebar; the dashboard shows attendance, exams and results.
 
 ---
 
@@ -87,7 +88,7 @@ cmd/server/          main.go (config, start-up), env.go (.env loader)
 migrations/          001_core_tables.sql … 017_fees.sql  (embedded and run on start-up)
 internal/db/         Open() with the DSN pragmas, Migrate() with schema_migrations
 internal/store/      ALL SQL lives here (students.go, teachers.go, exams.go, fees.go …)
-internal/handlers/   HTTP handlers, middleware, sessions, CSRF, nav, translations
+internal/handlers/   HTTP handlers, middleware, sessions, CSRF, sidebar navigation
 templates/           layout.html (header, nav, footer) + one file per page
 static/              css/app.css (the only stylesheet), js/app.js, img/logo.svg
 ```
@@ -117,23 +118,22 @@ browser → secureHeaders → loadUser (session cookie) → csrf (check POST tok
 
 ## 4. Routes
 
-Public: `GET /login`, `GET|POST /login/{admin|teacher|student|parent}`, `GET /static/…`, `GET /health`, `GET /lang`.
+Public: `GET /login`, `GET|POST /login/{admin|teacher|student|parent}`, `GET /static/…`, `GET /health`.
 
 | Area | Routes | Roles |
 |------|--------|-------|
-| Dashboard, settings | `GET /`, `GET /settings`, `GET|POST /password`, `POST /logout` | everyone |
+| Dashboard, password | `GET /`, `GET|POST /password`, `POST /logout` | everyone |
 | Students | `GET|POST /students`, `GET|POST /students/edit`, `POST /students/delete`, `GET /students/view`, `POST /students/photo`, `GET /uploads/students/{file}` | admin (photos: signed in) |
 | Teachers | `GET|POST /teachers`, `GET|POST /teachers/edit`, `POST /teachers/delete` | admin |
-| Parents, directory, birthdays | `GET|POST /parents`, `GET|POST /parents/edit`, `POST /parents/delete`, `POST /parents/link`, `POST /parents/unlink`, `GET /directory`, `GET /birthdays` | admin |
+| Parents, directory | `GET|POST /parents`, `GET|POST /parents/edit`, `POST /parents/delete`, `POST /parents/link`, `POST /parents/unlink`, `GET /directory` | admin |
 | Classes & subjects | `GET|POST /classes`, `POST /classes/rename`, `/classes/delete`, `/classes/teacher`, `/classes/teacher/remove`, `POST /sections`, `/sections/delete`, `POST /school-roles`, `/school-roles/remove`, `/subjects…`, `/teacher-subjects…`, `/subject-heads…`, `/class-subjects…`, `/class-subject-teachers…` | admin |
 | Attendance | `GET|POST /attendance/take`, `GET /attendance/report` (`?format=csv`) | admin, teacher (own classes; today only) |
 | Exams & results | `GET|POST /exams`, `GET /exams/view`, `POST /exams/papers`, `/exams/papers/delete`, `/exams/publish`, `/exams/delete`, `GET|POST /grading`, `POST /grading/delete` | admin |
 | | `GET|POST /marks`, `GET|POST /remarks`, `GET /results` | admin, teacher (own subjects/classes) |
 | | `GET /results/card` | admin, teacher, the student, their parents (after publishing) |
-| Timetable, homework, notices, calendar | `GET /timetable`, `GET /homework`, `GET /notices`, `GET /calendar` | everyone (filtered) |
-| | `POST /timetable`, `/timetable/delete`, `POST /calendar`, `/calendar/delete` | admin |
-| | `POST /homework`, `/homework/delete`, `POST /notices`, `/notices/delete` | admin, teacher |
-| Messages | `GET /messages`, `GET /messages/view`, `GET /messages/new`, `POST /messages` | everyone (allowed contacts only) |
+| Timetable, homework | `GET /timetable`, `GET /homework` | everyone (filtered) |
+| | `POST /timetable`, `/timetable/delete` | admin |
+| | `POST /homework`, `/homework/delete` | admin, teacher |
 | Fees | `GET /fees`, `POST /fees/types`, `/fees/types/delete`, `/fees/bill`, `GET /fees/student`, `POST /fees/pay`, `GET /dues` (`?format=csv`) | admin |
 | | `GET /fees/receipt` | admin, the student, their parents |
 | Student / parent pages | `GET /me`, `/me/attendance`, `/me/results`, `/me/fees` (parents add `?student=ID`) | student, parent |
@@ -170,21 +170,19 @@ erDiagram
     classes ||--o{ timetable : ""
     teacher_subjects ||--o{ timetable : ""
     classes ||--o{ homework : ""
-    classes ||--o{ notices : "audience = class"
     parents ||--o{ parent_students : ""
     students ||--o{ parent_students : ""
     teachers ||--o| users : login
     students ||--o| users : login
     parents ||--o| users : login
     users ||--o{ sessions : ""
-    users ||--o{ messages : "sends / receives"
     classes ||--o{ fee_types : ""
     fee_types ||--o{ invoices : ""
     students ||--o{ invoices : ""
     invoices ||--o{ payments : ""
 ```
 
-Other tables: `grades` (grading scale), `events` (calendar), `audit_log`, `schema_migrations`.
+Other tables: `grades` (grading scale), `audit_log`, `schema_migrations`.
 
 Key rules enforced by the database itself:
 

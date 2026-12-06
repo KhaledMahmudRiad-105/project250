@@ -174,59 +174,6 @@ func (s *Store) RollTaken(classID int64, roll string, exceptID int64) (bool, err
 		classID, roll, exceptID)
 }
 
-// Birthday is a student whose birthday falls within the next few days.
-type Birthday struct {
-	StudentID int64
-	Name      string
-	ClassName string
-	Day       string // "12 Dec"
-	InDays    int
-}
-
-// UpcomingBirthdays lists birthdays from today up to `days` days ahead
-// (optionally only one class). Month and day are compared, the year is ignored.
-func (s *Store) UpcomingBirthdays(today string, days int, classID int64) ([]Birthday, error) {
-	rows, err := s.DB.Query(`
-		WITH b AS (
-			SELECT s.id, s.name, c.name AS class_name, s.date_of_birth,
-			       CAST(julianday(
-			           CASE WHEN strftime('%m-%d', s.date_of_birth) >= strftime('%m-%d', ?)
-			                THEN strftime('%Y', ?) ELSE strftime('%Y', ?) + 1 END
-			           || strftime('-%m-%d', s.date_of_birth)) - julianday(?) AS INTEGER) AS in_days
-			FROM students s JOIN classes c ON c.id = s.class_id
-			WHERE s.date_of_birth IS NOT NULL AND (? = 0 OR s.class_id = ?)
-		)
-		SELECT id, name, class_name, date_of_birth, in_days FROM b
-		WHERE in_days BETWEEN 0 AND ?
-		ORDER BY in_days, name`,
-		today, today, today, today, classID, classID, days)
-	return collect(rows, err, func(r scanner) (Birthday, error) {
-		var b Birthday
-		var dob string
-		err := r.Scan(&b.StudentID, &b.Name, &b.ClassName, &dob, &b.InDays)
-		b.Day = shortDay(dob)
-		return b, err
-	})
-}
-
-var monthNames = []string{"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"}
-
-// shortDay turns "2014-12-09" into "9 Dec".
-func shortDay(date string) string {
-	if len(date) != 10 {
-		return date
-	}
-	m := int(date[5]-'0')*10 + int(date[6]-'0')
-	d := date[8:10]
-	if d[0] == '0' {
-		d = d[1:]
-	}
-	if m < 1 || m > 12 {
-		return date
-	}
-	return d + " " + monthNames[m-1]
-}
-
 // ImportStudents inserts many students in one transaction (all or nothing).
 func (s *Store) ImportStudents(list []Student) error {
 	tx, err := s.DB.Begin()
