@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Class-Subject Assignment | Project250</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #1f2937;
+            margin: 0;
+            padding: 30px 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px #00000010;
+        }
+
+        h1 { color: #2563eb; }
+
+        h2 {
+            margin-top: 30px;
+            font-size: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #e5e7eb;
+            text-align: left;
+        }
+
+        th { background: #f3f4f6; }
+
+        select {
+            padding: 9px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            min-width: 200px;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+
+        button {
+            padding: 9px 14px;
+            border: none;
+            border-radius: 6px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+        }
+
+        .remove { background: #dc2626; }
+
+        .message {
+            color: #15803d;
+            font-weight: bold;
+        }
+
+        a {
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        .empty {
+            color: #6b7280;
+            padding: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/">&#8592; Dashboard</a>
+
+        <h1>Class-Subject Assignment</h1>
+        <p>Assign multiple subjects to each class. Each assignment is managed separately.</p>
+
+        {{if .Message}}
+        <p class="message">{{.Message}}</p>
+        {{end}}
+
+        <h2>Assign a Subject</h2>
+
+        <form method="POST" action="/class-subjects/assign">
+            <select name="class_id" required>
+                <option value="">Select class</option>
+                {{range .Classes}}
+                <option value="{{.ID}}">{{.Name}}</option>
+                {{end}}
+            </select>
+
+            <select name="subject_id" required>
+                <option value="">Select subject</option>
+                {{range .Subjects}}
+                <option value="{{.ID}}">{{.Name}}</option>
+                {{end}}
+            </select>
+
+            <button type="submit">Assign Subject</button>
+        </form>
+
+        <h2>Current Assignments</h2>
+
+        {{if .Assignments}}
+        <table>
+            <thead>
+                <tr>
+                    <th>Class</th>
+                    <th>Subject</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {{range .Assignments}}
+                <tr>
+                    <td>{{.ClassName}}</td>
+                    <td>{{.SubjectName}}</td>
+                    <td>
+                        <form method="POST" action="/class-subjects/remove"
+                              onsubmit="return confirm('Remove this class-subject assignment?')">
+                            <input type="hidden" name="id" value="{{.ID}}">
+                            <button type="submit" class="remove">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+                {{end}}
+            </tbody>
+        </table>
+        {{else}}
+        <p class="empty">No class-subject assignments found.</p>
+        {{end}}
+
+        <p>
+            <a href="/students">Manage Students</a> |
+            <a href="/subjects">Manage Subjects</a> |
+            <a href="/teacher-subjects">Teacher-Subject Assignment</a>
+        </p>
+    </div>
+</body>
+</html>

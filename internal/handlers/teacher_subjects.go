@@ -10,12 +10,18 @@ import (
 type TeacherSubjectAssignment struct {
 	TeacherID   int
 	TeacherName string
+	SubjectID   int
 	SubjectName string
-	Assigned    bool
+}
+
+type TeacherOption struct {
+	ID   int
+	Name string
 }
 
 type TeacherSubjectData struct {
 	Assignments []TeacherSubjectAssignment
+	Teachers    []TeacherOption
 	Subjects    []Subject
 	Message     string
 }
@@ -39,12 +45,11 @@ func NewTeacherSubjectHandler(database *sql.DB) (*TeacherSubjectHandler, error) 
 
 func (h *TeacherSubjectHandler) List(w http.ResponseWriter, r *http.Request) {
 	rows, err := h.DB.Query(`
-		SELECT t.id, t.name, COALESCE(s.name, ''), 
-		       CASE WHEN ts.teacher_id IS NULL THEN 0 ELSE 1 END
-		FROM teachers t
-		LEFT JOIN teacher_subjects ts ON ts.teacher_id = t.id
-		LEFT JOIN subjects s ON s.id = ts.subject_id
-		ORDER BY t.id
+		SELECT t.id, t.name, s.id, s.name
+		FROM teacher_subjects ts
+		JOIN teachers t ON t.id = ts.teacher_id
+		JOIN subjects s ON s.id = ts.subject_id
+		ORDER BY t.name, s.name
 	`)
 	if err != nil {
 		http.Error(w, "Could not load teacher assignments", http.StatusInternalServerError)
@@ -57,7 +62,12 @@ func (h *TeacherSubjectHandler) List(w http.ResponseWriter, r *http.Request) {
 	for rows.Next() {
 		var a TeacherSubjectAssignment
 
-		if err := rows.Scan(&a.TeacherID, &a.TeacherName, &a.SubjectName, &a.Assigned); err != nil {
+		if err := rows.Scan(
+			&a.TeacherID,
+			&a.TeacherName,
+			&a.SubjectID,
+			&a.SubjectName,
+		); err != nil {
 			http.Error(w, "Could not read teacher assignments", http.StatusInternalServerError)
 			return
 		}
@@ -67,6 +77,35 @@ func (h *TeacherSubjectHandler) List(w http.ResponseWriter, r *http.Request) {
 
 	if err := rows.Err(); err != nil {
 		http.Error(w, "Could not read teacher assignments", http.StatusInternalServerError)
+		return
+	}
+
+	teacherRows, err := h.DB.Query(`
+		SELECT id, name
+		FROM teachers
+		ORDER BY name
+	`)
+	if err != nil {
+		http.Error(w, "Could not load teachers", http.StatusInternalServerError)
+		return
+	}
+	defer teacherRows.Close()
+
+	teachers := []TeacherOption{}
+
+	for teacherRows.Next() {
+		var t TeacherOption
+
+		if err := teacherRows.Scan(&t.ID, &t.Name); err != nil {
+			http.Error(w, "Could not read teachers", http.StatusInternalServerError)
+			return
+		}
+
+		teachers = append(teachers, t)
+	}
+
+	if err := teacherRows.Err(); err != nil {
+		http.Error(w, "Could not read teachers", http.StatusInternalServerError)
 		return
 	}
 
@@ -101,6 +140,7 @@ func (h *TeacherSubjectHandler) List(w http.ResponseWriter, r *http.Request) {
 
 	data := TeacherSubjectData{
 		Assignments: assignments,
+		Teachers:    teachers,
 		Subjects:    subjects,
 		Message:     r.URL.Query().Get("message"),
 	}
@@ -128,14 +168,25 @@ func (h *TeacherSubjectHandler) Assign(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	_, err = h.DB.Exec(`
+	result, err := h.DB.Exec(`
 		INSERT INTO teacher_subjects (teacher_id, subject_id)
 		VALUES (?, ?)
-		ON CONFLICT(teacher_id) DO UPDATE SET subject_id = excluded.subject_id
+		ON CONFLICT(teacher_id, subject_id) DO NOTHING
 	`, teacherID, subjectID)
 
 	if err != nil {
 		http.Error(w, "Could not assign subject to teacher", http.StatusBadRequest)
+		return
+	}
+
+	affected, err := result.RowsAffected()
+	if err != nil {
+		http.Error(w, "Could not verify assignment", http.StatusInternalServerError)
+		return
+	}
+
+	if affected == 0 {
+		http.Redirect(w, r, "/teacher-subjects?message=This+subject+is+already+assigned", http.StatusSeeOther)
 		return
 	}
 
@@ -154,13 +205,19 @@ func (h *TeacherSubjectHandler) Remove(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	subjectID, err := strconv.Atoi(r.FormValue("subject_id"))
+	if err != nil || subjectID < 1 {
+		http.Error(w, "Invalid subject ID", http.StatusBadRequest)
+		return
+	}
+
 	result, err := h.DB.Exec(`
 		DELETE FROM teacher_subjects
-		WHERE teacher_id = ?
-	`, teacherID)
+		WHERE teacher_id = ? AND subject_id = ?
+	`, teacherID, subjectID)
 
 	if err != nil {
-		http.Error(w, "Could not remove subject assignment", http.StatusConflict)
+		http.Error(w, "Could not remove subject assignment. It may be used by another assignment.", http.StatusConflict)
 		return
 	}
 

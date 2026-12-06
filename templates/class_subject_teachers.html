@@ -1,0 +1,147 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Class-Subject-Teacher Assignment</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background: #f4f6f9;
+        }
+
+        h1, h2 {
+            color: #222;
+        }
+
+        .container {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        form {
+            margin-bottom: 25px;
+        }
+
+        select, button {
+            padding: 10px;
+            margin: 5px;
+        }
+
+        button {
+            cursor: pointer;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 4px;
+        }
+
+        .remove {
+            background: #dc2626;
+        }
+
+        .message {
+            color: #15803d;
+            margin-bottom: 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            background: white;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #e5e7eb;
+        }
+
+        a {
+            margin-right: 15px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <h1>Class-Subject-Teacher Assignment</h1>
+
+    {{if .Message}}
+        <p class="message">{{.Message}}</p>
+    {{end}}
+
+    <h2>Assign Teacher</h2>
+
+    <form method="POST" action="/class-subject-teachers/assign">
+        <label>Class and Subject:</label>
+        <select name="class_subject_id" required>
+            <option value="">Select Class and Subject</option>
+            {{range .ClassSubjects}}
+                <option value="{{.ID}}">
+                    {{.ClassName}} - {{.SubjectName}}
+                </option>
+            {{end}}
+        </select>
+
+        <label>Eligible Teacher:</label>
+        <select name="teacher_id" required>
+            <option value="">Select Teacher</option>
+            {{range .Teachers}}
+                <option value="{{.TeacherID}}">
+                    {{.TeacherName}} - {{.SubjectName}}
+                </option>
+            {{end}}
+        </select>
+
+        <button type="submit">Assign Teacher</button>
+    </form>
+
+    <h2>Current Assignments</h2>
+
+    {{if .Assignments}}
+        <table>
+            <tr>
+                <th>Class</th>
+                <th>Subject</th>
+                <th>Teacher</th>
+                <th>Action</th>
+            </tr>
+
+            {{range .Assignments}}
+            <tr>
+                <td>{{.ClassName}}</td>
+                <td>{{.SubjectName}}</td>
+                <td>{{.TeacherName}}</td>
+                <td>
+                    <form method="POST" action="/class-subject-teachers/remove">
+                        <input type="hidden" name="class_subject_id" value="{{.ClassSubjectID}}">
+                        <input type="hidden" name="teacher_id" value="{{.TeacherID}}">
+                        <button type="submit" class="remove">Remove</button>
+                    </form>
+                </td>
+            </tr>
+            {{end}}
+        </table>
+    {{else}}
+        <p>No teacher assignments found.</p>
+    {{end}}
+
+    <br>
+
+    <a href="/class-subjects">Class-Subject Assignments</a>
+    <a href="/teacher-subjects">Teacher-Subject Assignments</a>
+    <a href="/teachers">Teachers</a>
+
+</div>
+</body>
+</html>
+
