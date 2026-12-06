@@ -1,0 +1,25 @@
+{{define "content"}}
+{{$d := .Data}}
+<div class="page-head no-print">
+  <h1>{{.T "ID cards"}}</h1>
+  <form method="get" class="form-row"><div class="field" style="margin:0"><select name="class_id" data-autosubmit><option value="">Choose a class…</option>
+    {{range $d.Classes}}<option value="{{.ID}}" {{if eq .ID $d.ClassID}}selected{{end}}>{{.Name}}</option>{{end}}</select></div>
+    {{if $d.Students}}<button type="button" class="btn" onclick="window.print()">{{.T "Print"}}</button>{{end}}</form>
+</div>
+<div class="id-cards">
+{{range $d.Students}}
+  <div class="id-card">
+    {{if .Photo}}<img src="/uploads/students/{{.Photo}}" alt="">{{else}}<div class="photo"></div>{{end}}
+    <div>
+      <div class="small" style="color:var(--accent-2);font-weight:700">{{$.T "School Management System"}}</div>
+      <div style="font-weight:700;font-size:1.05rem">{{.Name}}</div>
+      <div class="small">{{.ClassLabel}} · Roll {{.RollNumber}}</div>
+      <div class="small">ID: S{{printf "%04d" .ID}}</div>
+      {{if .GuardianPhone}}<div class="small muted">Guardian: {{.GuardianPhone}}</div>{{end}}
+      <div class="small muted">Valid for {{$d.Year}}</div>
+    </div>
+  </div>
+{{end}}
+</div>
+{{if and $d.ClassID (not $d.Students)}}<p class="muted">This class has no students.</p>{{end}}
+{{end}}
