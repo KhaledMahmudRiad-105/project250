@@ -1,0 +1,67 @@
+{{define "content"}}
+{{$d := .Data}}
+<h1>{{.T "Classes and subjects"}}</h1>
+<p class="muted">Subjects per class: <a href="/class-subjects">Class subjects</a> · who teaches them: <a href="/class-subject-teachers">Subject teachers</a> · <a href="/subjects">Subjects</a> · <a href="/teacher-subjects">Teacher subjects</a> · <a href="/subject-heads">Subject heads</a></p>
+
+<div class="grid-2">
+  <div class="panel">
+    <h2>School leadership</h2>
+    {{range $role := $d.Roles}}
+    <form method="post" action="/school-roles" class="form-row">{{template "csrf" $}}
+      <input type="hidden" name="role" value="{{$role.Role}}">
+      <div class="field"><label>{{if eq $role.Role "principal"}}Principal{{else}}Vice-principal{{end}}</label>
+        <select name="teacher_id" required><option value="">— none —</option>
+          {{range $d.Teachers}}<option value="{{.ID}}" {{if eq .ID $role.TeacherID}}selected{{end}}>{{.Name}}</option>{{end}}
+        </select></div>
+      <div class="field"><button class="btn btn-small">{{$.T "Save"}}</button></div>
+    </form>
+    {{if $role.TeacherID}}<form method="post" action="/school-roles/remove" class="inline">{{template "csrf" $}}
+      <input type="hidden" name="role" value="{{$role.Role}}"><button class="btn btn-danger btn-small">{{$.T "Remove"}} {{$role.TeacherName}}</button></form>{{end}}
+    {{end}}
+  </div>
+  <div class="panel">
+    <h2>Add a class</h2>
+    <form method="post" action="/classes" class="form-row">{{template "csrf" .}}
+      <div class="field {{if .Errors.name}}has-error{{end}}"><label>{{.T "Name"}}</label>
+        <input name="name" value="{{.Value "name"}}" placeholder="e.g. Class 11" maxlength="50" required>{{template "err" .Errors.name}}</div>
+      <div class="field"><button class="btn">{{.T "Add"}}</button></div>
+    </form>
+    <p class="muted small">Classes are only created here. Student forms always use this list.</p>
+  </div>
+</div>
+
+<div class="panel"><div class="table-wrap"><table>
+  <thead><tr><th>{{.T "Class"}}</th><th>{{.T "Students"}}</th><th>Class teacher</th><th>Sections</th><th></th></tr></thead>
+  <tbody>
+  {{range $c := $d.Classes}}
+  <tr>
+    <td><form method="post" action="/classes/rename" class="form-row" style="flex-wrap:nowrap">{{template "csrf" $}}
+      <input type="hidden" name="id" value="{{$c.ID}}"><input name="name" value="{{$c.Name}}" style="max-width:130px" required>
+      <button class="btn btn-ghost btn-small">Rename</button></form></td>
+    <td><a href="/students?class_id={{$c.ID}}">{{$c.Students}}</a></td>
+    <td>
+      <form method="post" action="/classes/teacher" class="form-row" style="flex-wrap:nowrap">{{template "csrf" $}}
+        <input type="hidden" name="class_id" value="{{$c.ID}}">
+        <select name="teacher_id" required style="max-width:190px"><option value="">— none —</option>
+          {{range $d.Teachers}}<option value="{{.ID}}" {{if eq .ID $c.ClassTeacherID}}selected{{end}}>{{.Name}}</option>{{end}}
+        </select><button class="btn btn-small">{{$.T "Save"}}</button></form>
+      {{if $c.ClassTeacherID}}<form method="post" action="/classes/teacher/remove" class="inline">{{template "csrf" $}}
+        <input type="hidden" name="class_id" value="{{$c.ID}}"><button class="btn btn-danger btn-small" style="margin-top:.3rem">{{$.T "Remove"}}</button></form>{{end}}
+    </td>
+    <td>
+      {{range $c.Sections}}<form method="post" action="/sections/delete" class="inline" data-confirm="Delete section {{.Name}}?">{{template "csrf" $}}
+        <input type="hidden" name="id" value="{{.ID}}"><span class="badge">{{.Name}} · {{.Students}} <button class="btn-ghost" style="border:0;background:none;color:var(--danger);cursor:pointer" title="Delete">×</button></span></form>{{end}}
+      <form method="post" action="/sections" class="form-row" style="flex-wrap:nowrap;margin-top:.3rem">{{template "csrf" $}}
+        <input type="hidden" name="class_id" value="{{$c.ID}}"><input name="name" placeholder="A" maxlength="10" style="max-width:60px" required>
+        <button class="btn btn-ghost btn-small">+ Section</button></form>
+    </td>
+    <td class="actions">
+      <a class="btn btn-ghost btn-small" href="/class-subjects?class_id={{$c.ID}}">Subjects</a>
+      <form method="post" action="/classes/delete" data-confirm="Delete {{$c.Name}}?">{{template "csrf" $}}
+        <input type="hidden" name="id" value="{{$c.ID}}"><button class="btn btn-danger btn-small">{{$.T "Delete"}}</button></form>
+    </td>
+  </tr>
+  {{end}}
+  </tbody>
+</table></div></div>
+{{end}}
