@@ -177,16 +177,21 @@ var bangla = map[string]string{
 	"Your child's attendance":                       "সন্তানের উপস্থিতি",
 
 	// stats
-	"Total students":     "মোট শিক্ষার্থী",
-	"Total teachers":     "মোট শিক্ষক",
-	"Total classes":      "মোট শ্রেণি",
-	"Today's attendance": "আজকের উপস্থিতি",
-	"Unpaid fees":        "অপরিশোধিত ফি",
-	"Upcoming events":    "আসন্ন অনুষ্ঠান",
-	"Present":            "উপস্থিত",
-	"Absent":             "অনুপস্থিত",
-	"Late":               "দেরি",
-	"Pinned notices":     "গুরুত্বপূর্ণ নোটিশ",
+	"Total students":        "মোট শিক্ষার্থী",
+	"Total teachers":        "মোট শিক্ষক",
+	"Total classes":         "মোট শ্রেণি",
+	"Today's attendance":    "আজকের উপস্থিতি",
+	"Unpaid fees":           "অপরিশোধিত ফি",
+	"Upcoming events":       "আসন্ন অনুষ্ঠান",
+	"Present":               "উপস্থিত",
+	"Absent":                "অনুপস্থিত",
+	"Late":                  "দেরি",
+	"Pinned notices":        "গুরুত্বপূর্ণ নোটিশ",
+	"Students marked today": "আজ হাজিরা দেওয়া শিক্ষার্থী",
+	"Classes not taken yet": "যে শ্রেণির হাজিরা বাকি",
+	"Attendance this month": "এই মাসের উপস্থিতি",
+	"All results":           "সব ফলাফল",
+	"Report card":           "রিপোর্ট কার্ড",
 }
 
 // translate returns the Bangla text when the language is "bn".

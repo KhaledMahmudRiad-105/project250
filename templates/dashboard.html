@@ -1,46 +1,117 @@
 {{define "content"}}
-{{with .Data}}
+{{$d := .Data}}
 <div class="hello">
-  <h1>{{$.T "Hello"}}, {{if $.User}}{{$.User.DisplayName}}{{else}}admin{{end}}</h1>
-  {{if $.User}}<span class="badge badge-accent">{{$.T (roleTitle $.User.Role)}}</span>{{end}}
+  <h1>{{.T "Hello"}}, {{.User.DisplayName}}</h1>
+  <span class="badge badge-accent">{{.T (roleTitle .User.Role)}}</span>
 </div>
-{{if $.User}}
-<p class="muted small">{{if $.User.PreviousLoginAt}}{{$.T "Last sign-in"}}: {{datetime $.User.PreviousLoginAt}}{{else}}{{$.T "First sign-in"}}{{end}}</p>
+<p class="muted small">{{if .User.PreviousLoginAt}}{{.T "Last sign-in"}}: {{datetime .User.PreviousLoginAt}}{{else}}{{.T "First sign-in"}}{{end}}</p>
+
+{{if $d.NoChild}}
+  <div class="panel"><p class="muted">No children are linked to your account yet. Please contact the school office.</p></div>
+{{else if $d.Student}}
+  {{template "familydash" .}}
+{{else}}
+  {{template "staffdash" .}}
+{{end}}
 {{end}}
 
-{{with .Stats}}
+{{/* ---------------- admin and teacher ---------------- */}}
+{{define "staffdash"}}
+{{$d := .Data}}{{$t := $d.AttendanceTotal}}
 <div class="stats">
-  <div class="stat"><b>{{.Students}}</b><span>{{$.T "Total students"}}</span></div>
-  <div class="stat"><b>{{.Teachers}}</b><span>{{$.T "Total teachers"}}</span></div>
-  <div class="stat"><b>{{.Classes}}</b><span>{{$.T "Total classes"}}</span></div>
-  <div class="stat"><b>{{if .AttendanceMarked}}{{pct .AttendancePercent}}{{else}}—{{end}}</b><span>{{$.T "Today's attendance"}}</span></div>
-  <div class="stat"><b>{{money .UnpaidFees}}</b><span>{{$.T "Unpaid fees"}}</span></div>
-  <div class="stat"><b>{{.UpcomingEvents}}</b><span>{{$.T "Upcoming events"}}</span></div>
+  <div class="stat"><b>{{if $t.Marked}}{{pct $t.Percent}}{{else}}—{{end}}</b><span>{{.T "Today's attendance"}}</span></div>
+  <div class="stat"><b>{{$t.Marked}} / {{$t.Students}}</b><span>Students marked today</span></div>
+  <div class="stat"><b>{{$t.Absent}}</b><span>{{.T "Absent"}} today</span></div>
+  <div class="stat"><b>{{$d.NotTaken}}</b><span>Classes not taken yet</span></div>
 </div>
-{{end}}
 
-{{if or .Events .Birthdays .Notices}}
-<div class="grid-2" style="margin-top:1rem">
-  {{if .Notices}}<div class="panel"><h3>{{$.T "Pinned notices"}}</h3><ul class="list-plain">
-    {{range .Notices}}<li><a href="/notices">{{.Title}}</a> <span class="muted small">{{.CreatedAt}}</span></li>{{end}}
-  </ul></div>{{end}}
-  {{if .Events}}<div class="panel"><h3>{{$.T "Upcoming events"}}</h3><ul class="list-plain">
-    {{range .Events}}<li><span class="badge">{{.Kind}}</span> {{.Title}} <span class="muted small">{{.Date}}</span></li>{{end}}
-  </ul></div>{{end}}
-  {{if .Birthdays}}<div class="panel"><h3>🎂 {{$.T "Birthdays"}}</h3><ul class="list-plain">
-    {{range .Birthdays}}<li>{{.Name}} <span class="muted small">{{.ClassName}} · {{.Day}}{{if eq .InDays 0}} · today!{{end}}</span></li>{{end}}
-  </ul></div>{{end}}
-</div>
-{{end}}
-
-<p class="muted">{{$.T "What would you like to do today?"}}</p>
-{{range .Sections}}
-  <h2 class="section-title" id="{{.Key}}">{{$.T .Title}}</h2>
-  <div class="cards">
-    {{range .Cards}}{{if not .Extra}}
-    <a class="card" href="{{.URL}}"><h3>{{$.T .Title}}</h3><p>{{$.T .Desc}}</p></a>
-    {{end}}{{end}}
+<div class="grid-2">
+  <div class="panel">
+    <div class="panel-head"><h2>{{.T "Attendance"}} · {{$d.Today}}</h2><a class="btn btn-small" href="/attendance/take">{{.T "Take attendance"}}</a></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>{{.T "Class"}}</th><th>Marked</th><th>{{.T "Present"}}</th><th></th></tr></thead><tbody>
+      {{range $d.Attendance}}
+      <tr><td><span class="dot {{if .Taken}}ok{{else if .Marked}}warn{{else}}danger{{end}}"></span>{{.ClassName}}</td>
+        <td class="small">{{.Marked}} / {{.Students}}</td>
+        <td>{{if .Marked}}{{pct .Percent}}{{else}}<span class="muted">—</span>{{end}}</td>
+        <td class="actions"><a class="small" href="/attendance/take?class_id={{.ClassID}}">{{if .Taken}}View{{else}}Take{{end}}</a></td></tr>
+      {{else}}<tr><td colspan="4" class="muted">No classes yet.</td></tr>{{end}}
+      </tbody></table></div>
+    <p class="small" style="margin:.6rem 0 0"><a href="/attendance/report">{{.T "Attendance report"}} →</a></p>
   </div>
+
+  <div class="panel">
+    <div class="panel-head"><h2>{{.T "Exams"}}</h2>{{if eq .User.Role "admin"}}<a class="btn btn-small" href="/exams">New exam</a>{{else}}<a class="btn btn-small" href="/marks">{{.T "Enter marks"}}</a>{{end}}</div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Exam</th><th>Marks entered</th><th>{{.T "Status"}}</th></tr></thead><tbody>
+      {{range $d.Exams}}
+      <tr><td>{{if eq $.User.Role "admin"}}<a href="/exams/view?id={{.ID}}">{{.Name}}</a>{{else}}{{.Name}}{{end}}<br><span class="muted small">{{if .Date}}{{.Date}}{{else}}no date{{end}}</span></td>
+        <td style="min-width:140px"><div class="progress {{if ge .Percent 100.0}}ok{{end}}"><span style="width: {{width .Percent}}"></span></div>
+          <span class="muted small">{{.Entered}} / {{.Expected}}</span></td>
+        <td>{{if .Published}}<span class="badge badge-ok">published</span>{{else}}<span class="badge">draft</span>{{end}}</td></tr>
+      {{else}}<tr><td colspan="3" class="muted">{{if eq $.User.Role "admin"}}No exams yet.{{else}}No exam papers for your subjects yet.{{end}}</td></tr>{{end}}
+      </tbody></table></div>
+  </div>
+</div>
+
+<div class="panel" style="margin-top:1.1rem">
+  <div class="panel-head"><h2>{{.T "Results"}}{{with $d.ResultsExam}} · {{.Name}}{{end}}</h2><a class="btn btn-ghost btn-small" href="/results">All results</a></div>
+  {{if $d.Results}}
+  <div class="table-wrap"><table>
+    <thead><tr><th>{{.T "Class"}}</th><th>Students</th><th>Pass rate</th><th>Average GPA</th><th>Top of class</th><th></th></tr></thead><tbody>
+    {{range $d.Results}}
+    <tr><td>{{.ClassName}}</td><td>{{.Ranked}}</td>
+      <td style="min-width:140px"><div class="progress ok"><span style="width: {{width .PassRate}}"></span></div><span class="muted small">{{pct .PassRate}} ({{.Passed}} passed)</span></td>
+      <td>{{printf "%.2f" .AvgGPA}}</td><td>{{.Topper}}</td>
+      <td class="actions"><a class="small" href="/results?exam_id={{$d.ResultsExam.ID}}&class_id={{.ClassID}}">Details</a></td></tr>
+    {{end}}
+    </tbody></table></div>
+  {{else}}<p class="muted">No published results yet. Results appear here after an exam is published.</p>{{end}}
+</div>
 {{end}}
-{{end}}
+
+{{/* ---------------- student and parent ---------------- */}}
+{{define "familydash"}}
+{{$d := .Data}}{{$t := $d.Totals}}
+{{template "childpicker" .}}
+<div class="stats">
+  <div class="stat"><b>{{if $t.Total}}{{pct $t.Percent}}{{else}}—{{end}}</b><span>Attendance this month</span></div>
+  <div class="stat"><b>{{$t.Present}}</b><span>{{.T "Present"}}</span></div>
+  <div class="stat"><b>{{$t.Late}}</b><span>{{.T "Late"}}</span></div>
+  <div class="stat"><b>{{$t.Absent}}</b><span>{{.T "Absent"}}</span></div>
+</div>
+
+<div class="grid-2">
+  <div class="panel">
+    <div class="panel-head"><h2>{{.T "Attendance"}}</h2><a class="btn btn-ghost btn-small" href="/me/attendance{{if $d.Children}}?student={{$d.Student.ID}}{{end}}">See all</a></div>
+    <ul class="list-plain">
+      {{range $d.Records}}<li style="display:flex;justify-content:space-between"><span>{{.Date}}</span>
+        <span class="badge {{if eq .Status "present"}}badge-ok{{else if eq .Status "absent"}}badge-danger{{else}}badge-warn{{end}}">{{$.T (title .Status)}}</span></li>
+      {{else}}<li class="muted">No attendance recorded this month.</li>{{end}}
+    </ul>
+  </div>
+  <div class="panel">
+    <h2>{{.T "Exams"}} · {{$d.Student.ClassLabel}}</h2>
+    <ul class="list-plain">
+      {{range $d.Exams}}<li style="display:flex;justify-content:space-between;gap:.5rem"><span>{{.Name}} <span class="muted small">{{.Date}}</span></span>
+        {{if .Published}}<span class="badge badge-ok">results out</span>{{else if and .Date (ge .Date $d.Today)}}<span class="badge badge-accent">upcoming</span>{{else}}<span class="badge">waiting for results</span>{{end}}</li>
+      {{else}}<li class="muted">No exams for your class yet.</li>{{end}}
+    </ul>
+  </div>
+</div>
+
+<div class="panel" style="margin-top:1.1rem">
+  <h2>{{.T "Results"}}</h2>
+  {{if $d.MyResults}}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Exam</th><th>Total</th><th>GPA</th><th>Grade</th><th>Rank</th><th></th></tr></thead><tbody>
+    {{range $d.MyResults}}
+    <tr><td>{{.Exam.Name}}</td><td>{{num .Result.Total}} / {{num .Result.MaxTotal}}</td><td><b>{{printf "%.2f" .Result.GPA}}</b></td>
+      <td><span class="badge {{if .Result.Passed}}badge-ok{{else}}badge-danger{{end}}">{{.Result.Grade}}</span></td>
+      <td>{{if .Result.Rank}}{{.Result.Rank}} of {{.ClassSize}}{{else}}—{{end}}</td>
+      <td class="actions"><a class="small" href="/results/card?exam_id={{.Exam.ID}}&student_id={{$d.Student.ID}}">Report card</a></td></tr>
+    {{end}}
+    </tbody></table></div>
+  {{else}}<p class="muted">No published results yet.</p>{{end}}
+</div>
 {{end}}
