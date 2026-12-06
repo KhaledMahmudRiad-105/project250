@@ -1,0 +1,10 @@
+{{define "content"}}
+{{$m := .Data}}
+<p><a href="/messages">← Inbox</a></p>
+<div class="panel">
+  <h1>{{$m.Subject}}</h1>
+  <p class="muted small">From <b>{{$m.SenderName}}</b> to <b>{{$m.RecipientName}}</b> · {{datetime $m.CreatedAt}}</p>
+  <p style="white-space:pre-line">{{$m.Body}}</p>
+  {{if eq $m.RecipientID $.User.ID}}<a class="btn" href="/messages/new?to={{$m.SenderID}}&subject=Re: {{$m.Subject}}">Reply</a>{{end}}
+</div>
+{{end}}

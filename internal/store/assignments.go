@@ -207,3 +207,16 @@ func (s *Store) RemoveClassSubjectTeacher(classSubjectID, teacherID int64) error
 		"DELETE FROM class_subject_teachers WHERE class_subject_id = ? AND teacher_id = ?",
 		classSubjectID, teacherID))
 }
+
+// GetClassSubject returns one class-subject row.
+func (s *Store) GetClassSubject(id int64) (ClassSubject, error) {
+	var cs ClassSubject
+	err := s.DB.QueryRow(`
+		SELECT cs.id, c.id, c.name, sub.id, sub.name FROM class_subjects cs
+		JOIN classes c ON c.id = cs.class_id JOIN subjects sub ON sub.id = cs.subject_id
+		WHERE cs.id = ?`, id).Scan(&cs.ID, &cs.ClassID, &cs.ClassName, &cs.SubjectID, &cs.SubjectName)
+	if errors.Is(err, sql.ErrNoRows) {
+		return cs, ErrNotFound
+	}
+	return cs, err
+}

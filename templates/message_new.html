@@ -1,0 +1,13 @@
+{{define "content"}}
+<h1>New message</h1>
+<div class="panel" style="max-width:720px">
+  <form method="post" action="/messages">{{template "csrf" .}}
+    <div class="field {{if .Errors.to}}has-error{{end}}"><label>To</label><select name="to" required><option value="">Choose…</option>
+      {{range .Data}}<option value="{{.UserID}}" {{if eq (str .UserID) ($.Value "to")}}selected{{end}}>{{.Name}}</option>{{end}}</select>{{template "err" .Errors.to}}
+      {{if not .Data}}<p class="muted small">There is nobody you can write to yet.</p>{{end}}</div>
+    <div class="field {{if .Errors.subject}}has-error{{end}}"><label>Subject</label><input name="subject" value="{{.Value "subject"}}" maxlength="150" required>{{template "err" .Errors.subject}}</div>
+    <div class="field {{if .Errors.body}}has-error{{end}}"><label>Message</label><textarea name="body" maxlength="5000" required>{{.Value "body"}}</textarea>{{template "err" .Errors.body}}</div>
+    <button class="btn">Send</button> <a class="btn btn-ghost" href="/messages">{{.T "Cancel"}}</a>
+  </form>
+</div>
+{{end}}
