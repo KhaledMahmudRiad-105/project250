@@ -1,0 +1,15 @@
+{{define "mainclass"}}auth-page{{end}}
+{{define "content"}}
+<div class="auth-card">
+  <img class="auth-logo" src="/static/img/logo.svg" alt="School logo">
+  <h1>{{.T "Welcome back"}}</h1>
+  <p class="muted">{{.T "Choose how to sign in"}}</p>
+  <div class="portal-choice">
+    <a class="card" href="/login/admin"><h3>{{.T "Admin"}}</h3><p>School office and administrators</p></a>
+    <a class="card portal-teacher" href="/login/teacher"><h3>{{.T "Teacher"}}</h3><p>Username or school email</p></a>
+    <a class="card portal-student" href="/login/student"><h3>{{.T "Student"}}</h3><p>Student ID or class-roll</p></a>
+    <a class="card portal-parent" href="/login/parent"><h3>{{.T "Parent"}}</h3><p>Follow your child's progress</p></a>
+  </div>
+  <p class="auth-foot">{{.T "Accounts are created by your school administrator."}}</p>
+</div>
+{{end}}

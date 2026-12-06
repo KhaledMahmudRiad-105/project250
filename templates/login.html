@@ -1,0 +1,28 @@
+{{define "bodyclass"}}portal-{{.Data.Role}}{{end}}
+{{define "mainclass"}}auth-page{{end}}
+{{define "content"}}
+<div class="auth-card">
+  <img class="auth-logo" src="/static/img/logo.svg" alt="School logo">
+  <h1>{{.T "Welcome back"}}</h1>
+  <p class="muted">{{.T "Sign in to School Management System"}}</p>
+  <span class="badge badge-accent">{{.T .Data.Title}}</span>
+  <form method="post" action="/login/{{.Data.Role}}" autocomplete="on">
+    {{template "csrf" .}}
+    {{with .Errors.login}}<div class="flash flash-error" role="alert">{{.}}</div>{{end}}
+    <div class="field">
+      <label for="username">{{.T "Username"}}</label>
+      <input id="username" name="username" value="{{.Value "username"}}" placeholder="{{.Data.Hint}}" autocomplete="username" required autofocus>
+    </div>
+    <div class="field">
+      <label for="password">{{.T "Password"}}</label>
+      <div class="password-box">
+        <input id="password" type="password" name="password" autocomplete="current-password" required>
+        <button type="button" data-show-password="password" data-show="{{.T "Show"}}" data-hide="{{.T "Hide"}}">{{.T "Show"}}</button>
+      </div>
+    </div>
+    <button class="btn btn-block">{{.T "Sign in"}}</button>
+  </form>
+  <p class="auth-foot">{{.T "Accounts are created by your school administrator."}}</p>
+  <p class="small"><a href="/login">← Other sign-in options</a></p>
+</div>
+{{end}}

@@ -64,7 +64,8 @@ var templateFuncs = template.FuncMap{
 		}
 		return s
 	},
-	"str": func(v any) string { return fmt.Sprint(v) },
+	"str":  func(v any) string { return fmt.Sprint(v) },
+	"list": func(items ...string) []string { return items },
 	"roleTitle": func(role string) string {
 		switch role {
 		case "admin":
@@ -167,11 +168,9 @@ func (a *App) fillView(w http.ResponseWriter, r *http.Request, v *View) {
 	if v.Form == nil {
 		v.Form = map[string]string{}
 	}
-	role := "admin" // temporary until login exists
 	if v.User != nil {
-		role = v.User.Role
+		v.Nav, v.SubNav = navFor(v.User.Role, r.URL.Path)
 	}
-	v.Nav, v.SubNav = navFor(role, r.URL.Path)
 }
 
 // fail shows the styled error page instead of a plain-text http.Error.

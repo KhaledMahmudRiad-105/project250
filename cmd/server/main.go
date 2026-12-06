@@ -2,6 +2,8 @@
 package main
 
 import (
+	"crypto/rand"
+	"encoding/hex"
 	"log"
 	"net/http"
 	"os"
@@ -23,11 +25,24 @@ func main() {
 	}
 	defer database.Close()
 
+	secret := os.Getenv("SESSION_SECRET")
+	if len(secret) < 16 {
+		log.Println("WARNING: SESSION_SECRET is missing or short; using a random one (everyone is signed out when the server restarts)")
+		secret = randomSecret()
+	}
+
 	app, err := handlers.New(database, handlers.Config{
-		DBPath:    dbPath,
-		UploadDir: getenv("UPLOAD_DIR", "./uploads"),
+		SessionSecret: secret,
+		DBPath:        dbPath,
+		UploadDir:     getenv("UPLOAD_DIR", "./uploads"),
+		SecureCookies: os.Getenv("COOKIE_SECURE") == "true",
 	})
 	if err != nil {
+		log.Fatal(err)
+	}
+
+	// First run: create the first admin (ADMIN_USERNAME / ADMIN_PASSWORD or a printed password).
+	if err := app.SeedAdmin(os.Getenv("ADMIN_USERNAME"), os.Getenv("ADMIN_PASSWORD")); err != nil {
 		log.Fatal(err)
 	}
 
@@ -38,6 +53,14 @@ func main() {
 	}
 	log.Printf("Server running at http://localhost:%s", port)
 	log.Fatal(server.ListenAndServe())
+}
+
+func randomSecret() string {
+	b := make([]byte, 32)
+	if _, err := rand.Read(b); err != nil {
+		log.Fatal(err)
+	}
+	return hex.EncodeToString(b)
 }
 
 func getenv(key, fallback string) string {
