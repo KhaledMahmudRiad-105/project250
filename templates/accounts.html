@@ -1,0 +1,83 @@
+{{define "content"}}
+{{$d := .Data}}
+<div class="page-head">
+  <h1>{{.T "Accounts"}}</h1>
+  <form method="get" class="form-row" style="flex:1;max-width:560px">
+    <div class="field" style="margin:0"><input name="q" value="{{$d.Query}}" placeholder="{{.T "Search"}}: username or name"></div>
+    <div class="field" style="margin:0"><select name="role" data-autosubmit>
+      <option value="">All roles</option>
+      {{range $r := (list "admin" "teacher" "student" "parent")}}<option value="{{$r}}" {{if eq $r $d.Role}}selected{{end}}>{{roleTitle $r}}</option>{{end}}
+    </select></div>
+    <button class="btn">{{.T "Search"}}</button>
+  </form>
+</div>
+
+<div class="grid-2">
+  <div class="panel">
+    <h2>Create an account</h2>
+    <form method="post" action="/accounts">
+      {{template "csrf" .}}
+      <div class="form-row">
+        <div class="field {{if .Errors.role}}has-error{{end}}"><label>Role</label>
+          <select name="role" required>
+            {{range $r := (list "teacher" "student" "parent" "admin")}}<option value="{{$r}}" {{if eq $r ($.Value "role")}}selected{{end}}>{{roleTitle $r}}</option>{{end}}
+          </select>{{template "err" .Errors.role}}</div>
+        <div class="field {{if .Errors.username}}has-error{{end}}"><label>{{.T "Username"}}</label>
+          <input name="username" value="{{.Value "username"}}" placeholder="auto for teachers/students">{{template "err" .Errors.username}}</div>
+      </div>
+      <div class="field {{if .Errors.teacher_id}}has-error{{end}}"><label>Teacher (for teacher accounts)</label>
+        <select name="teacher_id"><option value="">—</option>
+          {{range $d.TeachersWithoutAccount}}<option value="{{.ID}}" {{if eq (str .ID) ($.Value "teacher_id")}}selected{{end}}>{{.Name}}</option>{{end}}
+        </select>{{template "err" .Errors.teacher_id}}</div>
+      <div class="field {{if .Errors.student_id}}has-error{{end}}"><label>Student ID (for student accounts)</label>
+        <input name="student_id" value="{{.Value "student_id"}}" inputmode="numeric">{{template "err" .Errors.student_id}}</div>
+      <div class="field {{if .Errors.parent_id}}has-error{{end}}"><label>Parent (for parent accounts)</label>
+        <select name="parent_id"><option value="">—</option>
+          {{range $d.ParentsWithoutAccount}}<option value="{{.ID}}" {{if eq (str .ID) ($.Value "parent_id")}}selected{{end}}>{{.Name}}</option>{{end}}
+        </select>{{template "err" .Errors.parent_id}}</div>
+      <div class="field {{if .Errors.password}}has-error{{end}}"><label>Temporary password</label>
+        <input type="password" name="password" placeholder="leave empty to generate one" autocomplete="new-password">{{template "err" .Errors.password}}</div>
+      <button class="btn">Create account</button>
+      <p class="muted small">Every new account must change its password at first sign-in.</p>
+    </form>
+  </div>
+  <div class="panel">
+    <h2>Student accounts in bulk</h2>
+    <p><b>{{$d.StudentsWithoutAccount}}</b> students do not have an account yet.</p>
+    <p class="muted small">Rule: username = <b>S</b> + student ID with 4 digits (e.g. S0241). Each student gets a random
+      8-character temporary password. The list is downloaded <b>once</b> as a CSV file and is not stored anywhere —
+      keep it safe and hand the passwords out. Students must change the password at first sign-in.
+      Students can also sign in with class-roll, e.g. <b>5-12</b>.</p>
+    {{if $d.StudentsWithoutAccount}}
+    <form method="post" action="/accounts/bulk-students" data-confirm="Create {{$d.StudentsWithoutAccount}} student accounts and download their passwords?">
+      {{template "csrf" .}}<button class="btn">Create accounts and download passwords</button>
+    </form>{{end}}
+  </div>
+</div>
+
+<div class="panel">
+  <div class="table-wrap"><table>
+    <thead><tr><th>{{.T "Username"}}</th><th>{{.T "Name"}}</th><th>Role</th><th>{{.T "Status"}}</th><th>{{.T "Last sign-in"}}</th><th></th></tr></thead>
+    <tbody>
+    {{range $d.Users}}
+      <tr>
+        <td>{{.Username}}</td>
+        <td>{{.DisplayName}}</td>
+        <td><span class="badge">{{roleTitle .Role}}</span></td>
+        <td>{{if not .Active}}<span class="badge badge-danger">deactivated</span>{{else if .Locked}}<span class="badge badge-warn">locked</span>{{else}}<span class="badge badge-ok">active</span>{{end}}
+            {{if .MustChange}}<span class="badge">temp password</span>{{end}}</td>
+        <td class="small">{{if .LastLoginAt}}{{datetime .LastLoginAt}}{{else}}<span class="muted">never</span>{{end}}</td>
+        <td class="actions">
+          <form method="post" action="/accounts/reset" data-confirm="Reset the password of {{.Username}}?">{{template "csrf" $}}
+            <input type="hidden" name="id" value="{{.ID}}"><button class="btn btn-ghost btn-small">Reset password</button></form>
+          <form method="post" action="/accounts/active">{{template "csrf" $}}<input type="hidden" name="id" value="{{.ID}}">
+            {{if .Active}}<input type="hidden" name="active" value="0"><button class="btn btn-danger btn-small">Deactivate</button>
+            {{else}}<input type="hidden" name="active" value="1"><button class="btn btn-small">Activate</button>{{end}}</form>
+        </td>
+      </tr>
+    {{else}}<tr><td colspan="6" class="muted">{{$.T "Nothing here yet."}}</td></tr>{{end}}
+    </tbody>
+  </table></div>
+  {{template "pager" $d.Pager}}
+</div>
+{{end}}
