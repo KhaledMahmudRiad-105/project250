@@ -270,7 +270,7 @@ td.actions form { display: inline; }
 
 @media (max-width: 720px) {
   .topbar { padding: .6rem .8rem; }
-  .tabs { order: 3; width: 100%; overflow-x: auto; flex-wrap: nowrap; }
+  .tabs { order: 3; flex: 0 0 100%; overflow-x: auto; flex-wrap: nowrap; }
   .tabs a { white-space: nowrap; }
   .user-chip { display: none; }
   .container { padding: 1rem .8rem 2rem; }
