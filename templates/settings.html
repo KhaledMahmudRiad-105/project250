@@ -1,0 +1,21 @@
+{{define "content"}}
+<h1>{{.T "Settings"}}</h1>
+<div class="grid-2">
+  <div class="panel">
+    <h2>{{.T "Language"}}</h2>
+    <p class="muted">Menus, buttons and the dashboard switch language. Your choice is remembered in a cookie.</p>
+    <a class="btn {{if ne .Lang "en"}}btn-ghost{{end}}" href="/lang?l=en">English</a>
+    <a class="btn {{if ne .Lang "bn"}}btn-ghost{{end}}" href="/lang?l=bn">বাংলা</a>
+  </div>
+  <div class="panel" id="theme">
+    <h2>{{.T "Theme"}}</h2>
+    <p class="muted">Dark or light. Remembered in this browser.</p>
+    <button type="button" class="btn" data-theme-toggle>☀</button>
+    <span class="muted small">Click to switch.</span>
+  </div>
+  <div class="panel">
+    <h2>{{.T "Password"}}</h2>
+    <p><a class="btn btn-ghost" href="/password">{{.T "Change password"}}</a></p>
+  </div>
+</div>
+{{end}}

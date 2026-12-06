@@ -32,6 +32,7 @@ func (a *App) Routes() http.Handler {
 	handle("POST /logout", everyone, a.Logout)
 	handle("GET /password", everyone, a.PasswordForm)
 	handle("POST /password", everyone, a.PasswordChange)
+	handle("GET /settings", everyone, a.Settings)
 
 	// People (admin)
 	handle("GET /students", adminOnly, a.StudentsList)
