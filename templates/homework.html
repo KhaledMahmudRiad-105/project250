@@ -1,0 +1,27 @@
+{{define "content"}}
+{{$d := .Data}}
+<h1>{{.T "Homework"}}</h1>
+{{if $d.ClassSubjects}}
+<div class="panel">
+  <h2>Post homework</h2>
+  <form method="post" action="/homework">{{template "csrf" .}}
+    <div class="form-row">
+      <div class="field"><label>{{.T "Class"}} — {{.T "Subject"}}</label><select name="class_subject_id" required><option value="">Choose…</option>
+        {{range $d.ClassSubjects}}<option value="{{.ID}}">{{.ClassName}} — {{.SubjectName}}</option>{{end}}</select></div>
+      <div class="field"><label>Due date</label><input type="date" name="due_date" min="{{$d.Today}}" required></div>
+    </div>
+    <div class="field"><label>Title</label><input name="title" maxlength="150" required></div>
+    <div class="field"><label>Description</label><textarea name="description" maxlength="2000"></textarea></div>
+    <button class="btn">Post</button>
+  </form>
+</div>
+{{else if eq .User.Role "teacher"}}<p class="muted">You can post homework once you are assigned to a subject in a class.</p>{{end}}
+<div class="panel"><div class="table-wrap"><table>
+  <thead><tr><th>Due</th><th>{{.T "Class"}}</th><th>{{.T "Subject"}}</th><th>Homework</th><th></th></tr></thead><tbody>
+  {{range $d.Homework}}
+  <tr><td class="nowrap">{{if lt .DueDate $d.Today}}<span class="muted">{{.DueDate}}</span>{{else}}<b>{{.DueDate}}</b>{{end}}</td><td>{{.ClassName}}</td><td>{{.SubjectName}}</td>
+    <td><b>{{.Title}}</b>{{if .Description}}<br><span class="small">{{.Description}}</span>{{end}}<br><span class="muted small">by {{.PostedName}}</span></td>
+    <td class="actions">{{if or (eq $.User.Role "admin") (eq .PostedBy $.User.ID)}}<form method="post" action="/homework/delete" data-confirm="Remove this homework?">{{template "csrf" $}}<input type="hidden" name="id" value="{{.ID}}"><button class="btn btn-danger btn-small">{{$.T "Remove"}}</button></form>{{end}}</td></tr>
+  {{else}}<tr><td colspan="5" class="muted">No homework right now.</td></tr>{{end}}
+  </tbody></table></div></div>
+{{end}}
