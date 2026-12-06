@@ -1,0 +1,30 @@
+{{define "content"}}
+{{$d := .Data}}
+<div class="page-head"><h1>{{.T "Attendance report"}}</h1>
+  <a class="btn btn-ghost" href="{{$d.CSVURL}}">{{.T "Download CSV"}}</a></div>
+<div class="panel">
+  <form method="get" class="form-row">
+    <div class="field"><label>{{.T "Class"}}</label><select name="class_id"><option value="">{{.T "All classes"}}</option>
+      {{range $d.Classes}}<option value="{{.ID}}" {{if eq .ID $d.ClassID}}selected{{end}}>{{.Name}}</option>{{end}}</select></div>
+    <div class="field"><label>From</label><input type="date" name="from" value="{{$d.From}}"></div>
+    <div class="field"><label>To</label><input type="date" name="to" value="{{$d.To}}"></div>
+    <div class="field"><button class="btn">{{.T "Filter"}}</button></div>
+  </form>
+</div>
+<div class="panel"><div class="table-wrap"><table>
+  <thead><tr><th>{{if $d.ClassID}}Student{{else}}{{.T "Class"}}{{end}}</th>{{if $d.ClassID}}<th>{{.T "Roll"}}</th>{{end}}
+    <th>{{.T "Present"}}</th><th>{{.T "Absent"}}</th><th>{{.T "Late"}}</th><th>Days</th><th>%</th></tr></thead>
+  <tbody>
+  {{range $d.Rows}}
+    <tr><td>{{if not $d.ClassID}}<a href="?class_id={{.ID}}&from={{$d.From}}&to={{$d.To}}">{{.Name}}</a>{{else}}{{.Name}}{{end}}</td>{{if $d.ClassID}}<td>{{.Roll}}</td>{{end}}
+      <td>{{.Present}}</td><td>{{.Absent}}</td><td>{{.Late}}</td><td>{{.Total}}</td>
+      <td>{{if .Total}}<span class="{{if lt .Percent $d.Threshold}}pill-warn{{end}}">{{pct .Percent}}</span>{{else}}<span class="muted">—</span>{{end}}</td></tr>
+  {{else}}<tr><td colspan="7" class="muted">{{$.T "Nothing here yet."}}</td></tr>{{end}}
+  </tbody>
+</table></div></div>
+<div class="panel">
+  <h2>⚠ Low attendance (below {{num $d.Threshold}}%)</h2>
+  {{if $d.Low}}<ul class="list-plain">{{range $d.Low}}<li>{{.Name}} — <span class="pill-warn">{{pct .Percent}}</span> <span class="muted small">({{.Present}} present, {{.Late}} late, {{.Absent}} absent)</span></li>{{end}}</ul>
+  {{else}}<p class="muted">No student is below the limit in this period.</p>{{end}}
+</div>
+{{end}}

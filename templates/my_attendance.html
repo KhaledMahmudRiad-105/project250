@@ -1,0 +1,21 @@
+{{define "content"}}
+{{$d := .Data}}
+{{template "childpicker" .}}
+<h1>{{.T "My attendance"}} — {{$d.Student.Name}}</h1>
+<div class="stats">
+  <div class="stat"><b>{{$d.Totals.Present}}</b><span>{{.T "Present"}}</span></div>
+  <div class="stat"><b>{{$d.Totals.Late}}</b><span>{{.T "Late"}}</span></div>
+  <div class="stat"><b>{{$d.Totals.Absent}}</b><span>{{.T "Absent"}}</span></div>
+  <div class="stat"><b>{{if $d.Totals.Total}}{{pct $d.Totals.Percent}}{{else}}—{{end}}</b><span>Attendance</span></div>
+</div>
+<div class="panel">
+  <form method="get" class="form-row">{{if $d.Children}}<input type="hidden" name="student" value="{{$d.Student.ID}}">{{end}}
+    <div class="field"><label>From</label><input type="date" name="from" value="{{$d.From}}"></div>
+    <div class="field"><label>To</label><input type="date" name="to" value="{{$d.To}}"></div>
+    <div class="field"><button class="btn">{{.T "Filter"}}</button></div></form>
+  <div class="table-wrap"><table><thead><tr><th>{{.T "Date"}}</th><th>{{.T "Status"}}</th></tr></thead><tbody>
+  {{range $d.Records}}<tr><td>{{.Date}}</td><td><span class="badge {{if eq .Status "present"}}badge-ok{{else if eq .Status "absent"}}badge-danger{{else}}badge-warn{{end}}">{{$.T (title .Status)}}</span></td></tr>
+  {{else}}<tr><td colspan="2" class="muted">No attendance recorded in this period.</td></tr>{{end}}
+  </tbody></table></div>
+</div>
+{{end}}
