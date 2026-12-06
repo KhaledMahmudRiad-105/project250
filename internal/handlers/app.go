@@ -66,6 +66,12 @@ var templateFuncs = template.FuncMap{
 	},
 	"str":  func(v any) string { return fmt.Sprint(v) },
 	"list": func(items ...string) []string { return items },
+	"title": func(s string) string {
+		if s == "" {
+			return s
+		}
+		return strings.ToUpper(s[:1]) + s[1:]
+	},
 	"roleTitle": func(role string) string {
 		switch role {
 		case "admin":

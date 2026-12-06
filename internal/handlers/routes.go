@@ -55,7 +55,18 @@ func (a *App) Routes() http.Handler {
 	handle("GET /birthdays", adminOnly, a.Birthdays)
 
 	// Students and parents: their own pages
-	handle("GET /me", []string{"student", "parent"}, a.MyProfile)
+	family := []string{"student", "parent"}
+	handle("GET /me", family, a.MyProfile)
+	handle("GET /me/attendance", family, a.MyAttendance)
+
+	// Teachers: their own classes and subjects
+	handle("GET /my/classes", []string{"teacher"}, a.MyClasses)
+	handle("GET /my/subjects", []string{"teacher"}, a.MySubjects)
+
+	// Attendance (teachers only for their own classes; past dates admin only)
+	handle("GET /attendance/take", staff, a.AttendanceTake)
+	handle("POST /attendance/take", staff, a.AttendanceSave)
+	handle("GET /attendance/report", staff, a.AttendanceReport)
 
 	handle("GET /teachers", adminOnly, a.TeachersList)
 	handle("POST /teachers", adminOnly, a.TeacherCreate)

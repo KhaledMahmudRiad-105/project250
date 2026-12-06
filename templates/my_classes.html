@@ -1,0 +1,16 @@
+{{define "content"}}
+<h1>{{.T "My classes"}}</h1>
+<div class="cards">
+{{range .Data.Classes}}
+  <div class="card"><h3>{{.Name}}</h3>
+    <p>{{.Students}} students{{if eq .ClassTeacherID $.Data.TeacherID}} · <span class="badge badge-accent">class teacher</span>{{end}}</p>
+    <p style="margin-top:.6rem"><a class="btn btn-small" href="/attendance/take?class_id={{.ID}}">{{$.T "Take attendance"}}</a>
+       <a class="btn btn-ghost btn-small" href="/timetable?class_id={{.ID}}">{{$.T "Timetable"}}</a></p></div>
+{{else}}<p class="muted">You are not assigned to any class yet. Ask the admin to make you a class teacher or assign you to a class subject.</p>{{end}}
+</div>
+<h2>Subjects I teach</h2>
+<div class="panel"><ul class="list-plain">
+{{range .Data.Subjects}}<li>{{.ClassName}} — {{.SubjectName}} <a class="small" href="/marks?class_subject_id={{.ID}}">{{$.T "Enter marks"}}</a></li>
+{{else}}<li class="muted">{{$.T "Nothing here yet."}}</li>{{end}}
+</ul></div>
+{{end}}
