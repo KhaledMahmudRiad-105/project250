@@ -74,3 +74,13 @@ document.addEventListener("DOMContentLoaded", function () {
     s.addEventListener("change", function () { s.form.submit(); });
   });
 });
+
+// Sidebar on small screens: the menu button opens it, the backdrop closes it.
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll("[data-open-sidebar]").forEach(function (b) {
+    b.addEventListener("click", function () { document.body.classList.add("nav-open"); });
+  });
+  document.querySelectorAll("[data-close-sidebar]").forEach(function (b) {
+    b.addEventListener("click", function () { document.body.classList.remove("nav-open"); });
+  });
+});

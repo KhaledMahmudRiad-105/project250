@@ -1,7 +1,7 @@
 {{define "content"}}
 {{$d := .Data}}
 <div class="page-head"><h1>{{.T "Messages"}}</h1><a class="btn" href="/messages/new">New message</a></div>
-<div class="subnav" style="border-radius:10px;margin-bottom:1rem">
+<div class="seg">
   <a href="/messages" class="{{if not $d.Sent}}active{{end}}">Inbox{{if .Unread}} <span class="badge-count">{{.Unread}}</span>{{end}}</a>
   <a href="/messages?box=sent" class="{{if $d.Sent}}active{{end}}">Sent</a>
 </div>

@@ -2,8 +2,8 @@ package handlers
 
 import "strings"
 
-// Card is one dashboard tile: title + one-line description + link.
-// Extra cards are not shown on the dashboard but appear in the section's sub-menu.
+// Card is one link of a section: title + one-line description + URL.
+// (Extra is kept for older dashboard code; every card appears in the sidebar.)
 type Card struct {
 	Title string
 	Desc  string
@@ -11,18 +11,26 @@ type Card struct {
 	Extra bool
 }
 
-// Section groups cards under a heading. Each section is also a nav tab.
+// Section groups links under a heading. Each section is a sidebar group.
 type Section struct {
 	Key   string
 	Title string
 	Cards []Card
 }
 
-// NavTab is one link in the top bar.
+// NavTab is one link in the sidebar.
 type NavTab struct {
 	Title  string
 	URL    string
 	Active bool
+}
+
+// NavGroup is one collapsible group in the sidebar. The group that holds the
+// current page starts open.
+type NavGroup struct {
+	Title string
+	Items []NavTab
+	Open  bool
 }
 
 var adminSections = []Section{
@@ -68,8 +76,7 @@ var adminSections = []Section{
 	{"settings", "Settings", []Card{
 		{"Accounts", "Create, reset and deactivate logins", "/accounts", false},
 		{"Change password", "Update your own password", "/password", false},
-		{"Language", "English or Bangla", "/settings", false},
-		{"Theme", "Dark or light look", "/settings#theme", false},
+		{"Language and theme", "English or Bangla, dark or light", "/settings", false},
 		{"Audit log", "Who changed what and when", "/audit", false},
 		{"Backup", "Download a copy of the database", "/backup", false},
 	}},
@@ -155,31 +162,29 @@ func pathMatches(path, url string) bool {
 	return path == url || strings.HasPrefix(path, url+"/")
 }
 
-// navFor builds the top tabs and the sub-menu for the current page.
-func navFor(role, path string) ([]NavTab, []NavTab) {
+// navFor builds the sidebar: one group per section, with the current page
+// (the longest matching link) highlighted and its group opened.
+func navFor(role, path string) []NavGroup {
 	sections := sectionsFor(role)
-	tabs := []NavTab{{Title: "Dashboard", URL: "/", Active: path == "/"}}
 
-	// Find the section whose card best (longest) matches the current path.
-	active, best := -1, 0
-	for i, s := range sections {
+	best := ""
+	for _, s := range sections {
 		for _, c := range s.Cards {
-			if pathMatches(path, c.URL) && len(c.URL) > best {
-				active, best = i, len(c.URL)
+			if pathMatches(path, c.URL) && len(c.URL) > len(best) {
+				best = c.URL
 			}
 		}
 	}
 
-	for i, s := range sections {
-		tabs = append(tabs, NavTab{Title: s.Title, URL: s.Cards[0].URL, Active: i == active})
-	}
-
-	var sub []NavTab
-	if active >= 0 && len(sections[active].Cards) > 1 {
-		for _, c := range sections[active].Cards {
-			sub = append(sub, NavTab{Title: c.Title, URL: c.URL,
-				Active: pathMatches(path, c.URL) && len(c.URL) == best})
+	var groups []NavGroup
+	for _, s := range sections {
+		g := NavGroup{Title: s.Title}
+		for _, c := range s.Cards {
+			active := c.URL == best
+			g.Items = append(g.Items, NavTab{Title: c.Title, URL: c.URL, Active: active})
+			g.Open = g.Open || active
 		}
+		groups = append(groups, g)
 	}
-	return tabs, sub
+	return groups
 }

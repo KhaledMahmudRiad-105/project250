@@ -66,6 +66,15 @@ var templateFuncs = template.FuncMap{
 	},
 	"str":  func(v any) string { return fmt.Sprint(v) },
 	"list": func(items ...string) []string { return items },
+	"initial": func(name string) string {
+		for _, r := range name {
+			return strings.ToUpper(string(r))
+		}
+		return "?"
+	},
+	"width": func(pct float64) string { // for progress bars: style="width: 42%"
+		return fmt.Sprintf("%.0f%%", min(max(pct, 0), 100))
+	},
 	"title": func(s string) string {
 		if s == "" {
 			return s
@@ -117,8 +126,7 @@ type View struct {
 	CSRF      string
 	Flash     string
 	FlashKind string // "ok" or "error"
-	Nav       []NavTab
-	SubNav    []NavTab
+	Nav       []NavGroup
 	Unread    int
 	Path      string
 	Form      map[string]string // what the user typed (kept after a validation error)
@@ -175,7 +183,7 @@ func (a *App) fillView(w http.ResponseWriter, r *http.Request, v *View) {
 		v.Form = map[string]string{}
 	}
 	if v.User != nil {
-		v.Nav, v.SubNav = navFor(v.User.Role, r.URL.Path)
+		v.Nav = navFor(v.User.Role, r.URL.Path)
 		v.Unread, _ = a.Store.UnreadCount(v.User.ID)
 	}
 }
