@@ -1,0 +1,20 @@
+{{define "content"}}
+{{$d := .Data}}
+<h1>{{.T "Report remarks"}}</h1>
+<div class="panel"><form method="get" class="form-row">
+  <div class="field"><label>Exam</label><select name="exam_id" required><option value="">Choose…</option>
+    {{range $d.Exams}}<option value="{{.ID}}" {{if eq .ID $d.ExamID}}selected{{end}}>{{.Name}}</option>{{end}}</select></div>
+  <div class="field"><label>{{.T "Class"}}</label><select name="class_id" required><option value="">Choose…</option>
+    {{range $d.Classes}}<option value="{{.ID}}" {{if eq .ID $d.ClassID}}selected{{end}}>{{.Name}}</option>{{end}}</select></div>
+  <div class="field"><button class="btn">Open</button></div></form></div>
+{{if $d.Results}}
+<form method="post" action="/remarks" class="panel">{{template "csrf" .}}
+  <input type="hidden" name="exam_id" value="{{$d.ExamID}}"><input type="hidden" name="class_id" value="{{$d.ClassID}}">
+  <div class="table-wrap"><table><thead><tr><th>{{.T "Roll"}}</th><th>{{.T "Name"}}</th><th>Total</th><th>GPA</th><th>Remark (max 300 characters)</th></tr></thead><tbody>
+  {{range $d.Results}}<tr><td>{{.RollNumber}}</td><td>{{.Name}}</td><td>{{num .Total}}</td><td>{{printf "%.2f" .GPA}}</td>
+    <td><input name="remark_{{.ID}}" value="{{.Remark}}" maxlength="300"></td></tr>{{end}}
+  </tbody></table></div>
+  <p><button class="btn">{{.T "Save"}}</button></p>
+</form>
+{{end}}
+{{end}}

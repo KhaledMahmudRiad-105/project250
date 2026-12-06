@@ -1,0 +1,29 @@
+{{define "content"}}
+{{$r := .Data.Result}}{{$e := .Data.Exam}}
+<div class="no-print" style="margin-bottom:1rem"><button class="btn" onclick="window.print()">{{.T "Print"}}</button> <a class="btn btn-ghost" href="javascript:history.back()">{{.T "Back"}}</a></div>
+<div class="panel report-card">
+  <div style="display:flex;gap:1rem;align-items:center;border-bottom:2px solid var(--accent);padding-bottom:.8rem">
+    <img src="/static/img/logo.svg" alt="" style="width:56px;height:56px">
+    <div><h1 style="margin:0">{{.T "School Management System"}}</h1><div class="muted">Report card · {{$e.Name}} {{if $e.Date}}({{$e.Date}}){{end}}</div></div>
+  </div>
+  <table style="margin:1rem 0">
+    <tr><th>{{.T "Name"}}</th><td>{{$r.Name}}</td><th>Student ID</th><td>S{{printf "%04d" $r.ID}}</td></tr>
+    <tr><th>{{.T "Class"}}</th><td>{{$r.ClassLabel}}</td><th>{{.T "Roll"}}</th><td>{{$r.RollNumber}}</td></tr>
+  </table>
+  <table>
+    <thead><tr><th>{{.T "Subject"}}</th><th>Full</th><th>Pass</th><th>Obtained</th><th>Grade</th><th>GPA</th></tr></thead><tbody>
+    {{range $r.Subjects}}<tr><td>{{.SubjectName}}</td><td>{{num .Full}}</td><td>{{num .Pass}}</td>
+      <td>{{if .HasScore}}{{num .Score}}{{else}}<span class="muted">absent</span>{{end}}</td><td>{{.Grade}}</td><td>{{printf "%.2f" .GPA}}</td></tr>{{end}}
+    </tbody>
+    <tfoot><tr><th>Total</th><th>{{num $r.MaxTotal}}</th><th></th><th>{{num $r.Total}} ({{pct $r.Percent}})</th><th>{{$r.Grade}}</th><th>{{printf "%.2f" $r.GPA}}</th></tr></tfoot>
+  </table>
+  <p style="margin-top:1rem"><b>Result:</b> {{if $r.Passed}}Passed{{else}}Not passed{{end}} ·
+     <b>Class rank:</b> {{if $r.Rank}}{{$r.Rank}} of {{.Data.ClassSize}}{{else}}—{{end}}</p>
+  <p><b>Remarks:</b> {{if $r.Remark}}{{$r.Remark}}{{else}}<span class="muted">—</span>{{end}}</p>
+  <div style="display:flex;justify-content:space-between;margin-top:3rem">
+    <div style="border-top:1px solid var(--border);padding-top:.3rem;min-width:180px;text-align:center">Class teacher</div>
+    <div style="border-top:1px solid var(--border);padding-top:.3rem;min-width:180px;text-align:center">Guardian</div>
+    <div style="border-top:1px solid var(--border);padding-top:.3rem;min-width:180px;text-align:center">Principal{{range .Data.Roles}}{{if and (eq .Role "principal") .TeacherName}}<br><small>{{.TeacherName}}</small>{{end}}{{end}}</div>
+  </div>
+</div>
+{{end}}
