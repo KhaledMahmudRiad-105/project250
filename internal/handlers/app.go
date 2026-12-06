@@ -4,12 +4,15 @@ package handlers
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"database/sql"
+	"encoding/hex"
 	"fmt"
 	"html/template"
 	"log"
 	"net/http"
 	"net/url"
+	"os"
 	"path/filepath"
 	"strings"
 	"time"
@@ -40,10 +43,25 @@ func New(database *sql.DB, cfg Config) (*App, error) {
 		cfg.TemplateDir = "templates"
 	}
 	a := &App{DB: database, Store: store.New(database), Config: cfg}
+	assetVersion = hashFiles(filepath.Join(filepath.Dir(cfg.TemplateDir), "static", "css", "app.css"),
+		filepath.Join(filepath.Dir(cfg.TemplateDir), "static", "js", "app.js"))
 	if err := a.loadTemplates(); err != nil {
 		return nil, err
 	}
 	return a, nil
+}
+
+// assetVersion is a short hash of the CSS and JS files (see the "asset" function).
+var assetVersion = "1"
+
+func hashFiles(paths ...string) string {
+	h := sha256.New()
+	for _, p := range paths {
+		if data, err := os.ReadFile(p); err == nil {
+			h.Write(data)
+		}
+	}
+	return hex.EncodeToString(h.Sum(nil))[:10]
 }
 
 var templateFuncs = template.FuncMap{
@@ -64,8 +82,11 @@ var templateFuncs = template.FuncMap{
 		}
 		return s
 	},
-	"str":  func(v any) string { return fmt.Sprint(v) },
-	"list": func(items ...string) []string { return items },
+	"str": func(v any) string { return fmt.Sprint(v) },
+	// asset adds ?v=<content hash> to a CSS/JS link, so after an update the
+	// browser downloads the new file instead of using an old cached copy.
+	"asset": func(path string) string { return path + "?v=" + assetVersion },
+	"list":  func(items ...string) []string { return items },
 	"initial": func(name string) string {
 		for _, r := range name {
 			return strings.ToUpper(string(r))

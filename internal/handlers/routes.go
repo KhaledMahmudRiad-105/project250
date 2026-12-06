@@ -20,7 +20,7 @@ func (a *App) Routes() http.Handler {
 	}
 
 	// Public
-	mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
+	mux.Handle("GET /static/", noCache(http.StripPrefix("/static/", http.FileServer(http.Dir("static")))))
 	mux.HandleFunc("GET /health", a.Health)
 	mux.HandleFunc("GET /login", a.LoginChoose)
 	mux.HandleFunc("GET /login/{role}", a.LoginForm)
@@ -163,6 +163,15 @@ func (a *App) Routes() http.Handler {
 	mux.HandleFunc("/", a.notFound)
 
 	return secureHeaders(a.loadUser(a.csrf(a.requireLogin(mux))))
+}
+
+// noCache makes the browser check for a newer CSS/JS file on every visit
+// (it still re-uses its copy when the file has not changed).
+func noCache(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-cache")
+		next.ServeHTTP(w, r)
+	})
 }
 
 func (a *App) Health(w http.ResponseWriter, r *http.Request) {
