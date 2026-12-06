@@ -59,6 +59,7 @@ func (a *App) Routes() http.Handler {
 	handle("GET /me", family, a.MyProfile)
 	handle("GET /me/attendance", family, a.MyAttendance)
 	handle("GET /me/results", family, a.MyResults)
+	handle("GET /me/fees", family, a.MyFees)
 
 	// Teachers: their own classes and subjects
 	handle("GET /my/classes", []string{"teacher"}, a.MyClasses)
@@ -144,6 +145,16 @@ func (a *App) Routes() http.Handler {
 	handle("GET /messages/view", everyone, a.MessageView)
 	handle("GET /messages/new", everyone, a.MessageNew)
 	handle("POST /messages", everyone, a.MessageSend)
+
+	// Fees
+	handle("GET /fees", adminOnly, a.FeesPage)
+	handle("POST /fees/types", adminOnly, a.FeeTypeCreate)
+	handle("POST /fees/types/delete", adminOnly, a.FeeTypeDelete)
+	handle("POST /fees/bill", adminOnly, a.FeeBill)
+	handle("GET /fees/student", adminOnly, a.FeeStudent)
+	handle("POST /fees/pay", adminOnly, a.FeePay)
+	handle("GET /fees/receipt", everyone, a.FeeReceipt)
+	handle("GET /dues", adminOnly, a.DuesReport)
 
 	// Accounts (admin)
 	handle("GET /accounts", adminOnly, a.AccountsList)

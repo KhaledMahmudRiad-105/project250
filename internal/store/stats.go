@@ -25,5 +25,9 @@ func (s *Store) DashboardStats(today string) (Stats, error) {
 			          FROM attendance WHERE attendance_date = ?), 0)`,
 		today, today, today, today, today, today).
 		Scan(&st.UpcomingEvents, &st.Students, &st.Teachers, &st.Classes, &st.AttendanceMarked, &st.AttendancePercent)
+	if err != nil {
+		return st, err
+	}
+	st.UnpaidFees, err = s.UnpaidTotal()
 	return st, err
 }

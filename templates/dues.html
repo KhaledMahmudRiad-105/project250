@@ -1,0 +1,16 @@
+{{define "content"}}
+{{$d := .Data}}
+<div class="page-head"><h1>{{.T "Dues report"}}</h1><a class="btn btn-ghost" href="{{$d.CSVURL}}">{{.T "Download CSV"}}</a></div>
+<div class="panel"><form method="get" class="form-row">
+  <div class="field"><label>{{.T "Class"}}</label><select name="class_id"><option value="">{{.T "All classes"}}</option>
+    {{range $d.Classes}}<option value="{{.ID}}" {{if eq .ID $d.ClassID}}selected{{end}}>{{.Name}}</option>{{end}}</select></div>
+  <div class="field"><label>Month</label><input type="month" name="month" value="{{$d.Month}}"></div>
+  <div class="field"><button class="btn">{{.T "Filter"}}</button></div></form></div>
+<div class="stats"><div class="stat"><b>{{len $d.Dues}}</b><span>Unpaid invoices</span></div><div class="stat"><b>{{money $d.Total}}</b><span>Total due</span></div></div>
+<div class="panel"><div class="table-wrap"><table>
+  <thead><tr><th>Student</th><th>{{.T "Class"}}</th><th>{{.T "Roll"}}</th><th>Fee</th><th>Month</th><th>Due</th><th>Due date</th></tr></thead><tbody>
+  {{range $d.Dues}}<tr><td><a href="/fees/student?id={{.StudentID}}">{{.StudentName}}</a></td><td>{{.ClassName}}</td><td>{{.Roll}}</td><td>{{.FeeName}}</td><td>{{.Month}}</td>
+    <td><b>{{money .Due}}</b></td><td>{{.DueDate}}{{if lt .DueDate $d.Today}} <span class="badge badge-danger">overdue</span>{{end}}</td></tr>
+  {{else}}<tr><td colspan="7" class="muted">Nobody owes anything for this filter.</td></tr>{{end}}
+  </tbody></table></div></div>
+{{end}}
