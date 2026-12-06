@@ -1,7 +1,15 @@
-*.db
-*.db-*
-uploads/
-.env
+# Build output
+*.exe
 bin/
 
+# Database files and backups (keep backups outside the repo)
+*.db
+*.db-*
+*.backup
+
+# Secrets and uploaded files
+.env
+uploads/
+
+# Local import data
 students_import.csv
